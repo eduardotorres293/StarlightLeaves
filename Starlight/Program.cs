@@ -1,2 +1,2 @@
-﻿using var game = new Starlight.Game1();
+﻿using var game = new Starlight.Main();
 game.Run();

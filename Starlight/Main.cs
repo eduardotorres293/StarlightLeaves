@@ -1,15 +1,19 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Starlight.Source;
+using Starlight.Source.Engine;
 
 namespace Starlight
 {
-    public class Game1 : Game
+    public class Main : Game
     {
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
 
-        public Game1()
+        Area area;
+
+        public Main()
         {
             _graphics = new GraphicsDeviceManager(this);
             _graphics.PreferredBackBufferWidth = 1280;  // Set the desired width
@@ -28,9 +32,12 @@ namespace Starlight
 
         protected override void LoadContent()
         {
-            _spriteBatch = new SpriteBatch(GraphicsDevice);
+            CharBasic.content = this.Content;
+            CharBasic.spriteBatch = new SpriteBatch(GraphicsDevice);
 
             // TODO: use this.Content to load your game content here
+
+            area = new Area();
         }
 
         protected override void Update(GameTime gameTime)
@@ -39,6 +46,7 @@ namespace Starlight
                 Exit();
 
             // TODO: Add your update logic here
+            area.Update();
 
             base.Update(gameTime);
         }
@@ -48,6 +56,12 @@ namespace Starlight
             GraphicsDevice.Clear(Color.CornflowerBlue);
 
             // TODO: Add your drawing code here
+
+            CharBasic.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+
+            area.Draw();
+
+            CharBasic.spriteBatch.End();
 
             base.Draw(gameTime);
         }
