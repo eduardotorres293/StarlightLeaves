@@ -1,27 +1,29 @@
-﻿using System;
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+using Starlight.Content.Characters.Mobs;
+using Starlight.Source.Engine;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
-using Starlight.Source.Engine;
 
 namespace Starlight.Source
 {
     public class Projectiles
     {
+        public int Damage { get; private set; }
         public Vector2 pos, dir;
 
         public float Scale;
 
-        public float Speed = 20f;
+        public float Speed = 600f;
         public bool isThere = true;
 
         Texture2D texture;
 
-        public Projectiles(string texturePath, Vector2 position, Vector2 direction, float scale)
+        public Projectiles(string texturePath, Vector2 position, Vector2 direction, float scale, int damage)
         {
             texture = CharBasic.content.Load<Texture2D>(texturePath);
 
@@ -29,18 +31,26 @@ namespace Starlight.Source
             dir = direction;
             Scale = scale;
 
+            Damage = damage;
+
             if (dir != Vector2.Zero)
                 dir.Normalize();
         }
 
-        public virtual void Update()
+        public virtual void Update(GameTime gameTime, Rectangle cameraBounds)
         {
-            pos += dir * Speed;
+            Rectangle area = cameraBounds;
+            pos += dir * Speed * (float)gameTime.ElapsedGameTime.TotalSeconds;
+            area.Inflate(200, 200);
 
-            if (pos.X < -100 ||
-                pos.X > 1400 ||
-                pos.Y < -100 ||
-                pos.Y > 900)
+            Rectangle projectileRect = new Rectangle(
+                (int)(pos.X - texture.Width * Scale / 2),
+                (int)(pos.Y - texture.Height * Scale / 2),
+                (int)(texture.Width * Scale),
+                (int)(texture.Height * Scale)
+            );
+
+            if (!area.Intersects(Hitbox))
             {
                 isThere = false;
             }
@@ -54,11 +64,23 @@ namespace Starlight.Source
                 null,
                 Color.White,
                 0f,
-                Vector2.Zero,
+                new Vector2(texture.Width /2f, texture.Height /2f),
                 Scale,
                 SpriteEffects.None,
                 0f
             );
+        }
+        public Rectangle Hitbox
+        {
+            get
+            {
+                return new Rectangle(
+                    (int)(pos.X - (texture.Width * Scale) / 2),
+                    (int)(pos.Y - (texture.Height * Scale) / 2),
+                    (int)(texture.Width * Scale),
+                    (int)(texture.Height * Scale)
+                );
+            }
         }
     }
 }

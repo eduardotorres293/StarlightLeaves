@@ -18,11 +18,11 @@ namespace Starlight.Source
             Projectiles.Add(projectile);
         }
 
-        public void Update()
+        public void Update(GameTime gameTime, Rectangle visibleArea)
         {
             foreach (var projectile in Projectiles)
             {
-                projectile.Update();
+                projectile.Update(gameTime,visibleArea);
             }
 
             Projectiles.RemoveAll(p => !p.isThere);

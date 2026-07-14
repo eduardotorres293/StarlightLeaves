@@ -1,0 +1,96 @@
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+using Starlight.Source.Engine;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Starlight.Content.Characters
+{
+
+
+    public abstract class Character
+    {
+        protected float damageFlashTimer;
+        public Vector2 pos { get; protected set; }
+        public Vector2 dim { get; protected set; }
+
+        public float speed { get; protected set; }
+        public int health { get; protected set; }
+
+        protected Texture2D Texture;
+        protected Character(string path, Vector2 position, Vector2 dimension) 
+        {
+            pos = position;
+            dim = dimension;
+
+            Texture = CharBasic.content.Load<Texture2D>(path);
+
+        }
+
+        public abstract void Update(GameTime gameTime);
+
+        public virtual void Draw()
+        {
+            Color color = damageFlashTimer > 0
+            ? Color.Red
+            : Color.White;
+            CharBasic.spriteBatch.Draw(
+                Texture,
+                new Rectangle(
+                    (int)pos.X,
+                    (int)pos.Y,
+                    (int)dim.X,
+                    (int)dim.Y),
+                null,
+                color,
+                0f,
+                new Vector2(
+                    Texture.Width / 2f,
+                    Texture.Height / 2f),
+                SpriteEffects.None,
+                0);
+        }
+        public virtual void UpdateDamageFlash(float deltaTime)
+        {
+            if (damageFlashTimer > 0)
+                damageFlashTimer -= deltaTime;
+        }
+        public virtual void TakeDamage(int damage)
+        {
+            if (health <= 0)
+                return;
+
+            System.Diagnostics.Debug.WriteLine($"Daño recibido: {damage}");
+            health -= damage;
+            damageFlashTimer = 1f;
+            System.Diagnostics.Debug.WriteLine($"Vida restante: {health}");
+
+            if (health <= 0)
+            {
+                health = 0;
+                Die();
+            }
+        }
+
+        protected virtual void Die()
+        {
+
+        }
+        public Rectangle Hitbox
+        {
+            get
+            {
+                return new Rectangle(
+                    (int)(pos.X - dim.X / 2),
+                    (int)(pos.Y - dim.Y / 2),
+                    (int)dim.X,
+                    (int)dim.Y
+                );
+            }
+        }
+    }
+}

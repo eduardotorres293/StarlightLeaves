@@ -1,8 +1,9 @@
-﻿using Starlight.Source.Engine;
+﻿using Microsoft.Xna.Framework;
+using Starlight.Content.Characters.Mobs;
+using Starlight.Source.Engine;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Microsoft.Xna.Framework;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -11,20 +12,56 @@ namespace Starlight.Source
     public class Area
     {
         public Player player1;
+        private List<Enemy> enemies = new();
 
-        public Area()
+        private ProjectileBasic projectileBasic = new ProjectileBasic();
+        private Camera camera;
+        public Area(Camera camera)
         {
-            player1 = new Player("Sprites/player", new Vector2(300, 300), new Vector2(250, 250));
+            this.camera = camera;
+            player1 = new Player("Sprites/player", new Vector2(300, 300), new Vector2(100, 100), camera, projectileBasic);
+            enemies.Add(new Bandit(player1, new Vector2(500, 500), new Vector2(100, 100)));
         }
 
-        public virtual void Update()
+        public void Update(GameTime gameTime)
         {
-            player1.Update();
+            player1.Update(gameTime);
+            foreach (Enemy enemy in enemies)
+                enemy.Update(gameTime);
+
+            projectileBasic.Update(
+                gameTime,
+                camera.visibleArea
+            );
+
+            CheckProjectileCollisions();
+            enemies.RemoveAll(Enemy => !Enemy.isAlive);
         }
 
         public virtual void Draw()
         {
             player1.Draw();
+            foreach (Enemy enemy in enemies)
+                enemy.Draw();
+
+            projectileBasic.Draw();
+        }
+        private void CheckProjectileCollisions()
+        {
+            foreach (Projectiles projectile in projectileBasic.Projectiles)
+            {
+                foreach (Enemy enemy in enemies)
+                {
+                    if (projectile.Hitbox.Intersects(enemy.Hitbox))
+                    {
+                        System.Diagnostics.Debug.WriteLine("HIT");
+                        enemy.TakeDamage(projectile.Damage);
+
+                        projectile.isThere = false;
+                        break;
+                    }
+                }
+            }
         }
     }
 }

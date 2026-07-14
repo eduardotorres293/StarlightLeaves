@@ -11,6 +11,7 @@ namespace Starlight
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
 
+        Camera camera;
         Area area;
 
         public Main()
@@ -37,7 +38,8 @@ namespace Starlight
 
             // TODO: use this.Content to load your game content here
 
-            area = new Area();
+            camera = new Camera();
+            area = new Area(camera);
         }
 
         protected override void Update(GameTime gameTime)
@@ -46,7 +48,13 @@ namespace Starlight
                 Exit();
 
             // TODO: Add your update logic here
-            area.Update();
+            camera.Follow(
+                area.player1.pos,
+                GraphicsDevice.Viewport.Width,
+                GraphicsDevice.Viewport.Height
+            );
+
+            area.Update(gameTime);
 
             base.Update(gameTime);
         }
@@ -57,7 +65,7 @@ namespace Starlight
 
             // TODO: Add your drawing code here
 
-            CharBasic.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+            CharBasic.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, transformMatrix: camera.transform);
 
             area.Draw();
 

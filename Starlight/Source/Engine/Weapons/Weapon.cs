@@ -5,7 +5,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Starlight.Source.Engine;
 
@@ -13,12 +12,13 @@ namespace Starlight.Source.Engine.Weapons
 {
     public class Weapon
     {
+        public int damage { get; protected set;  }
         public Vector2 pos;
         public float rot;
 
         public float Scale;
 
-        private int frames = 6;
+        private int frames = 15;
 
         Texture2D texture;
         public bool IsVisible = true;
@@ -30,6 +30,8 @@ namespace Starlight.Source.Engine.Weapons
             Scale = scale;
 
             rot = (float)System.Math.Atan2(direction.Y, direction.X);
+
+            damage = 10;
         }
 
         public virtual void Update(Vector2 playerPos)
