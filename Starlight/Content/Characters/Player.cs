@@ -1,7 +1,9 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Starlight.Source;
 using Starlight.Source.Engine;
+using Starlight.Source.Engine.Weapons;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,6 +14,8 @@ namespace Starlight
 {
     public class Player
     {
+        private ProjectileBasic projectileBasic = new ProjectileBasic();
+        private Weapon currentWeapon;
         public Vector2 pos, dim;
         public Texture2D character;
         public Player(string path, Vector2 position, Vector2 dimension)
@@ -24,6 +28,7 @@ namespace Starlight
 
         // Variable para almacenar el estado anterior del teclado
         private KeyboardState prevKeyboardState;
+        private MouseState prevMouseState;
 
         // Ultima direccion en donde se estaba mirando
         private Vector2 facingDirection = Vector2.UnitY;
@@ -36,10 +41,13 @@ namespace Starlight
         const float runSpeed = 10f;
         const float dodgeSpeed = 15f;
         const int dodgeDuration = 10; // Duración del esquive en frames
+
+
         public virtual void Update()
         {
             // Constructor del KeyboardState
             KeyboardState keyboardState = Keyboard.GetState();
+            MouseState mouseState = Mouse.GetState();
 
             Vector2 direction = Vector2.Zero;
             if (keyboardState.IsKeyDown(Keys.W))
@@ -97,15 +105,60 @@ namespace Starlight
                 pos += direction * speed;
             }
 
+
+            if (mouseState.LeftButton == ButtonState.Pressed && prevMouseState.LeftButton == ButtonState.Released)
+            {
+                Vector2 mouse = new(mouseState.X, mouseState.Y);
+
+                Vector2 dir = mouse - pos;
+
+                currentWeapon = new Weapon(
+                    "Sprites/bow",
+                    pos,
+                    dir,
+                    2f
+                );
+
+                projectileBasic.Add(
+                    new Projectiles(
+                        "Sprites/bullet",
+                        pos,
+                        dir,
+                        10f
+                    )
+                );
+            }
+
             prevKeyboardState = keyboardState;
+            prevMouseState = mouseState;
+
+            projectileBasic.Update();
+            if (currentWeapon != null)
+            {
+                currentWeapon.Update(pos);
+
+                if (!currentWeapon.IsVisible)
+                    currentWeapon = null;
+            }
         }
 
         public virtual void Draw()
         {
             if (character != null)
             { 
-                CharBasic.spriteBatch.Draw(character, new Rectangle((int)pos.X, (int)pos.Y, (int)dim.X, (int)dim.Y), null, Color.White, 0.0f, new Vector2(character.Bounds.Width/2, character.Bounds.Height/2), new SpriteEffects(), 0);
+                CharBasic.spriteBatch.Draw(
+                    character, 
+                    new Rectangle((int)pos.X, (int)pos.Y, (int)dim.X, (int)dim.Y), 
+                    null, 
+                    Color.White, 
+                    0.0f, 
+                    new Vector2(character.Bounds.Width/2, character.Bounds.Height/2), 
+                    new SpriteEffects(), 
+                    0);
             }
+            projectileBasic.Draw();
+            if (currentWeapon != null)
+                currentWeapon.Draw();
         }
     }
 }
