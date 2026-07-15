@@ -35,24 +35,38 @@ namespace Starlight.Content.Characters
 
         public virtual void Draw()
         {
-            Color color = damageFlashTimer > 0
-            ? Color.Red
-            : Color.White;
+            Rectangle rectangle = new Rectangle(
+                (int)pos.X,
+                (int)pos.Y,
+                (int)dim.X,
+                (int)dim.Y);
+
+            Vector2 origin = new Vector2(
+                Texture.Width / 2f,
+                Texture.Height / 2f);
+
             CharBasic.spriteBatch.Draw(
                 Texture,
-                new Rectangle(
-                    (int)pos.X,
-                    (int)pos.Y,
-                    (int)dim.X,
-                    (int)dim.Y),
+                rectangle,
                 null,
-                color,
+                Color.White,
                 0f,
-                new Vector2(
-                    Texture.Width / 2f,
-                    Texture.Height / 2f),
+                origin,
                 SpriteEffects.None,
                 0);
+
+            if (damageFlashTimer > 0)
+            {
+                CharBasic.spriteBatch.Draw(
+                    Texture,
+                    rectangle,
+                    null,
+                    Color.Red * 1.5f,
+                    0f,
+                    origin,
+                    SpriteEffects.None,
+                    0);
+            }
         }
         public virtual void UpdateDamageFlash(float deltaTime)
         {

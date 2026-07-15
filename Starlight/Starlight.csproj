@@ -11,6 +11,13 @@
     <ApplicationIcon>Icon.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <None Remove="Content\Items\Images\arrow.xnb" />
+    <None Remove="Content\Items\Images\bandit.xnb" />
+    <None Remove="Content\Items\Images\bow.xnb" />
+    <None Remove="Content\Items\Images\bow1.xnb" />
+    <None Remove="Content\Items\Images\bullet.xnb" />
+    <None Remove="Content\Items\Images\bullet1.xnb" />
+    <None Remove="Content\Items\Images\sword.xnb" />
     <None Remove="Content\Sprites\bow.xnb" />
     <None Remove="Content\Sprites\bullet.xnb" />
     <None Remove="Content\Sprites\player.xnb" />
@@ -31,6 +38,21 @@
     <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.*" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Content\Items\Images\arrow.xnb">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Items\Images\bandit.xnb">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Items\Images\bow1.xnb">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Items\Images\bullet1.xnb">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Items\Images\sword.xnb">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Content\Sprites\bow.xnb">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -42,7 +64,7 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Content\Items\Images\" />
+    <Folder Include="Content\NewFolder\" />
     <Folder Include="Source\Engine\Interfaces\" />
   </ItemGroup>
   <Target Name="RestoreDotnetTools" BeforeTargets="CollectPackageReferences">

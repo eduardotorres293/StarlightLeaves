@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Starlight.Content.Characters;
+using Starlight.Content.Items.Weapons;
 using Starlight.Source;
 using Starlight.Source.Engine;
 using Starlight.Source.Engine.Weapons;
@@ -202,22 +203,47 @@ namespace Starlight
                 if (dir != Vector2.Zero)
                     dir.Normalize();
 
-                currentWeapon = new Weapon(
-                    "Sprites/bow",
-                    pos,
-                    dir,
-                    2f
-                );
-
-                projectileBasic.Add(
-                    new Projectiles(
-                        "Sprites/bullet",
+                if (currentWeapon == null)
+                {
+                    currentWeapon = new Bow(
                         pos,
                         dir,
-                        10f,
-                        currentWeapon.damage
-                    )
-                );
+                        projectileBasic
+                    );
+                }
+                //if (keyboardState.IsKeyDown(Keys.D1))
+                //{
+                //    currentWeapon = new Bow(
+                //        pos,
+                //        dir,
+                //        projectileBasic
+                //    );
+                //}
+                //if (keyboardState.IsKeyDown(Keys.D2))
+                //{
+                //    currentWeapon = new Sword(
+                //        pos,
+                //        dir
+                //    );
+                //}
+                currentWeapon.SetDirection(dir);
+                currentWeapon.Attack();
+
+                //currentWeapon = new Bow(
+                //    pos,
+                //    dir,
+                //    projectileBasic
+                //);
+
+                //projectileBasic.Add(
+                //    new Projectiles(
+                //        "Sprites/bullet",
+                //        pos,
+                //        dir,
+                //        10f,
+                //        currentWeapon.Stats.Damage
+                //    )
+                //);
             }
 
             prevKeyboardState = keyboardState;
@@ -225,11 +251,12 @@ namespace Starlight
 
             if (currentWeapon != null)
             {
-                currentWeapon.Update(pos);
+                currentWeapon.Update(gameTime, pos);
 
                 if (!currentWeapon.IsVisible)
                     currentWeapon = null;
             }
+
             UpdateDamageFlash(deltaTime);
         }
 

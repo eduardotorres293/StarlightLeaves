@@ -9,7 +9,7 @@ namespace Starlight.Content.Characters.Mobs
 {
     public class Bandit : Enemy
     {
-        public Bandit(Player player, Vector2 position, Vector2 dimension) : base("Sprites/player", position, dimension, player)
+        public Bandit(Player player, Vector2 position, Vector2 dimension) : base("Items/Images/Bandit", position, dimension, player)
         {
             speed = 100f;
             health = 1000;

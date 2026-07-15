@@ -1,27 +1,32 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+using Starlight.Content.Items.Weapons;
+using Starlight.Source.Engine;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
-using Starlight.Source.Engine;
 
 namespace Starlight.Source.Engine.Weapons
 {
-    public class Weapon
+    public abstract class Weapon
     {
-        public int damage { get; protected set;  }
+        public WeaponStats Stats { get; } = new();
         public Vector2 pos;
         public float rot;
 
         public float Scale;
 
-        private int frames = 15;
+        private float frames = 40f;
 
         Texture2D texture;
         public bool IsVisible = true;
+
+        protected float cooldown;
+
+        public bool CanAttack => cooldown <= 0;
 
         public Weapon (string texturePath, Vector2 position, Vector2 direction, float scale)
         {
@@ -31,17 +36,22 @@ namespace Starlight.Source.Engine.Weapons
 
             rot = (float)System.Math.Atan2(direction.Y, direction.X);
 
-            damage = 10;
         }
 
-        public virtual void Update(Vector2 playerPos)
+        public virtual void Update(GameTime gameTime, Vector2 playerPos)
         {
             pos = playerPos;
+
+            if (cooldown > 0)
+                cooldown -= (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             frames--;
 
             if (frames <= 0)
                 IsVisible = false;
+
+            if (cooldown < 0)
+                cooldown = 0;
         }
 
         public virtual void Draw()
@@ -58,6 +68,19 @@ namespace Starlight.Source.Engine.Weapons
                 0f
             );
         }
+        public void Attack()
+        {
+            if (!CanAttack)
+                return;
 
+            PerformAttack();
+
+            cooldown = 1f / Stats.AttackSpeed;
+        }
+        public void SetDirection(Vector2 direction)
+        {
+            rot = MathF.Atan2(direction.Y, direction.X);
+        }
+        protected abstract void PerformAttack();
     }
 }
