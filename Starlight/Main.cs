@@ -34,6 +34,8 @@ namespace Starlight
         protected override void LoadContent()
         {
             CharBasic.content = this.Content;
+            //HITBOX
+            CharBasic.graphicsDevice = GraphicsDevice;
             CharBasic.spriteBatch = new SpriteBatch(GraphicsDevice);
 
             // TODO: use this.Content to load your game content here

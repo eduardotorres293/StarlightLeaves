@@ -16,7 +16,7 @@ namespace Starlight
 {
     public class Player : Character
     {
-        private WeaponBasic inventory = new WeaponBasic();
+        public WeaponBasic inventory { get; } = new WeaponBasic();
         private ProjectileBasic projectileBasic;
         private Weapon currentWeapon;
         private Camera camera;
@@ -60,6 +60,14 @@ namespace Starlight
             this.projectileBasic = projectileBasic;
 
             health = 100;
+            Sword sword = new Sword(pos, facingDirection);
+
+            inventory.Add(sword);
+
+            currentWeapon = sword;
+            Bow bow = new Bow(pos, facingDirection, projectileBasic);
+
+            inventory.Add(bow);
         }
 
         public override void Update(GameTime gameTime)
@@ -189,61 +197,35 @@ namespace Starlight
                 pos += direction * speed * (float)gameTime.ElapsedGameTime.TotalSeconds;
             }
 
-            
+            Vector2 mouse = new(mouseState.X, mouseState.Y);
+
+            Vector2 mouseWorld = Vector2.Transform(
+                mouse,
+                Matrix.Invert(camera.transform));
+
+            Vector2 dir = mouseWorld - pos;
+
+            if (dir != Vector2.Zero)
+            {
+                dir.Normalize();
+                currentWeapon.SetDirection(dir);
+            }
+
+            if (keyboardState.IsKeyDown(Keys.D1) && prevKeyboardState.IsKeyUp(Keys.D1))
+            {
+                inventory.Equip(1);
+                currentWeapon = inventory.EquippedWeapon;
+            }
+
+            if (keyboardState.IsKeyDown(Keys.D2) && prevKeyboardState.IsKeyUp(Keys.D2))
+            {
+                inventory.Equip(0);
+                currentWeapon = inventory.EquippedWeapon;
+            }
+
             if (!isDodging && !isQuickStepping && mouseState.LeftButton == ButtonState.Pressed && prevMouseState.LeftButton == ButtonState.Released)
             {
-                Vector2 mouse = new(mouseState.X, mouseState.Y);
-
-                Vector2 mouseWorld = Vector2.Transform(
-                    mouse,
-                    Matrix.Invert(camera.transform));
-
-                Vector2 dir = mouseWorld - pos;
-
-                if (dir != Vector2.Zero)
-                    dir.Normalize();
-
-                if (currentWeapon == null)
-                {
-                    currentWeapon = new Bow(
-                        pos,
-                        dir,
-                        projectileBasic
-                    );
-                }
-                //if (keyboardState.IsKeyDown(Keys.D1))
-                //{
-                //    currentWeapon = new Bow(
-                //        pos,
-                //        dir,
-                //        projectileBasic
-                //    );
-                //}
-                //if (keyboardState.IsKeyDown(Keys.D2))
-                //{
-                //    currentWeapon = new Sword(
-                //        pos,
-                //        dir
-                //    );
-                //}
-                currentWeapon.SetDirection(dir);
                 currentWeapon.Attack();
-
-                //currentWeapon = new Bow(
-                //    pos,
-                //    dir,
-                //    projectileBasic
-                //);
-
-                //projectileBasic.Add(
-                //    new Projectiles(
-                //        "Sprites/bullet",
-                //        pos,
-                //        dir,
-                //        10f,
-                //        currentWeapon.Stats.Damage
-                //    )
-                //);
             }
 
             prevKeyboardState = keyboardState;
@@ -252,9 +234,6 @@ namespace Starlight
             if (currentWeapon != null)
             {
                 currentWeapon.Update(gameTime, pos);
-
-                if (!currentWeapon.IsVisible)
-                    currentWeapon = null;
             }
 
             UpdateDamageFlash(deltaTime);

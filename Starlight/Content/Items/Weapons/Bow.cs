@@ -19,23 +19,24 @@ namespace Starlight.Content.Items.Weapons
             Stats.Damage = 50;
             Stats.Knockback = 4f;
             Stats.CriticalChance = 0.10f;
-            Stats.AttackSpeed = 0.0008f;
+            Stats.AttackSpeed = 2f;
             Stats.Range = 60f;
         }
 
         public override void Update(GameTime gameTime, Vector2 playerPos)
         {
             base.Update(gameTime, playerPos);
-
-            // Cargar y disparar flechas
         }
         protected override void Shoot()
         {
+            Vector2 dir = new Vector2(
+                MathF.Cos(rot),
+                MathF.Sin(rot)
+            );
+            Vector2 spawn = pos + dir * 40f;
             ShootProjectile(new Arrow(
                 pos,
-                new Vector2(
-                    MathF.Cos(rot),
-                    MathF.Sin(rot)),
+                dir,
                 12,
                 Stats.Damage
             ));

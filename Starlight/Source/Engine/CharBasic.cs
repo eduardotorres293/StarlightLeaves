@@ -13,5 +13,6 @@ namespace Starlight.Source.Engine
     {
         public static ContentManager content;
         public static SpriteBatch spriteBatch;
+        public static GraphicsDevice graphicsDevice;
     }
 }

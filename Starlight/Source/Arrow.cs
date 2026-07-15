@@ -15,7 +15,7 @@ namespace Starlight.Source
         public Arrow(
         Vector2 position,
         Vector2 direction, int arrowDamage, int weaponDamage)
-        : base("Items/Images/arrow", position, direction, 12f, arrowDamage + weaponDamage)
+        : base("Items/Images/arrow", position, direction, 12f, arrowDamage + weaponDamage, true)
         {
             arrowDamage = 12;
         }

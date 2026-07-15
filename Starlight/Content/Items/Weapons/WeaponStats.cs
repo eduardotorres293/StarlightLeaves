@@ -12,7 +12,10 @@ namespace Starlight.Content.Items.Weapons
         public float Knockback { get; set; }
         public float CriticalChance { get; set; }
         public float CriticalMultiplier { get; set; } = 2f;
-        public float AttackSpeed { get; set; }
+        public float AttackSpeed { get; set; } // attacks per second
+        // 1 ataque por segundo = 1f, 10f es 0.1 s
         public float Range { get; set; }
+
+        public float AttackDuration { get; set; } = 0.15f;
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Starlight.Content.Characters.Mobs;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,12 +10,18 @@ namespace Starlight.Source.Engine.Weapons
     public class WeaponBasic
     {
         public List<Weapon> Weapons = new();
+        private List<Enemy> enemies;
 
         public Weapon EquippedWeapon;
 
         public void Add(Weapon weapon)
         {
             Weapons.Add(weapon);
+
+            if (enemies != null)
+            {
+                weapon.SetEnemies(enemies);
+            }
 
             if (EquippedWeapon == null)
             {
@@ -37,6 +44,15 @@ namespace Starlight.Source.Engine.Weapons
             if (EquippedWeapon == weapon)
             {
                 EquippedWeapon = null;
+            }
+        }
+        public void SetEnemies(List<Enemy> enemies)
+        {
+            this.enemies = enemies;
+
+            foreach (Weapon weapon in Weapons)
+            {
+                weapon.SetEnemies(enemies);
             }
         }
     }

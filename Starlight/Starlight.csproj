@@ -18,9 +18,11 @@
     <None Remove="Content\Items\Images\bullet.xnb" />
     <None Remove="Content\Items\Images\bullet1.xnb" />
     <None Remove="Content\Items\Images\sword.xnb" />
+    <None Remove="Content\Sprites\arrow.png" />
     <None Remove="Content\Sprites\bow.xnb" />
     <None Remove="Content\Sprites\bullet.xnb" />
     <None Remove="Content\Sprites\player.xnb" />
+    <None Remove="Content\Sprites\shotgun.xnb" />
     <None Remove="Icon.ico" />
     <None Remove="Icon.bmp" />
   </ItemGroup>
@@ -53,6 +55,9 @@
     <Content Include="Content\Items\Images\sword.xnb">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Content\Sprites\arrow.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Content\Sprites\bow.xnb">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -60,6 +65,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Content\Sprites\player.xnb">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Sprites\shotgun.xnb">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

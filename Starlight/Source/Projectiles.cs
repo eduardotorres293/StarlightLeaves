@@ -13,6 +13,8 @@ namespace Starlight.Source
 {
     public class Projectiles
     {
+        public float rot;
+        public bool rotateToDir;
         public int Damage { get; private set; }
         public Vector2 pos, dir;
 
@@ -23,7 +25,7 @@ namespace Starlight.Source
 
         Texture2D texture;
 
-        public Projectiles(string texturePath, Vector2 position, Vector2 direction, float scale, int damage)
+        public Projectiles(string texturePath, Vector2 position, Vector2 direction, float scale, int damage, bool rotateToDir = false)
         {
             texture = CharBasic.content.Load<Texture2D>(texturePath);
 
@@ -31,10 +33,15 @@ namespace Starlight.Source
             dir = direction;
             Scale = scale;
 
+            this.rotateToDir = rotateToDir;
+
             Damage = damage;
 
             if (dir != Vector2.Zero)
                 dir.Normalize();
+
+            if (rotateToDir)
+                rot = MathF.Atan2(dir.Y, dir.X);
         }
 
         public virtual void Update(GameTime gameTime, Rectangle cameraBounds)
@@ -63,7 +70,7 @@ namespace Starlight.Source
                 pos,
                 null,
                 Color.White,
-                0f,
+                rot,
                 new Vector2(texture.Width /2f, texture.Height /2f),
                 Scale,
                 SpriteEffects.None,

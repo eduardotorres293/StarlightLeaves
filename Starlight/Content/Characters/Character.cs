@@ -14,6 +14,11 @@ namespace Starlight.Content.Characters
 
     public abstract class Character
     {
+        // ** HITBOX**/
+        private Texture2D pixel;
+        public bool showHitbox = true;
+
+
         protected float damageFlashTimer;
         public Vector2 pos { get; protected set; }
         public Vector2 dim { get; protected set; }
@@ -29,6 +34,9 @@ namespace Starlight.Content.Characters
 
             Texture = CharBasic.content.Load<Texture2D>(path);
 
+            // HJITBOCX
+            pixel = new Texture2D(CharBasic.graphicsDevice, 1, 1);
+            pixel.SetData(new[] { Color.White });
         }
 
         public abstract void Update(GameTime gameTime);
@@ -66,6 +74,16 @@ namespace Starlight.Content.Characters
                     origin,
                     SpriteEffects.None,
                     0);
+            }
+
+            // HITBOX
+            if (showHitbox)
+            {
+                CharBasic.spriteBatch.Draw(
+                    pixel,
+                    Hitbox,
+                    Color.Red * 0.35f
+                );
             }
         }
         public virtual void UpdateDamageFlash(float deltaTime)

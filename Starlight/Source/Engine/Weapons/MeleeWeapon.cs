@@ -11,10 +11,7 @@ namespace Starlight.Source.Engine.Weapons
 {
     public abstract class MeleeWeapon : Weapon
     {
-        protected MeleeWeapon(string texturePath,
-                          Vector2 position,
-                          Vector2 direction,
-                          float scale)
+        protected MeleeWeapon(string texturePath, Vector2 position, Vector2 direction, float scale)
         : base(texturePath, position, direction, scale)
         {
         }

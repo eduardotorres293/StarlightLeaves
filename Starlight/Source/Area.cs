@@ -21,6 +21,8 @@ namespace Starlight.Source
             this.camera = camera;
             player1 = new Player("Sprites/player", new Vector2(300, 300), new Vector2(100, 100), camera, projectileBasic);
             enemies.Add(new Bandit(player1, new Vector2(500, 500), new Vector2(100, 100)));
+
+            player1.inventory.SetEnemies(enemies);
         }
 
         public void Update(GameTime gameTime)
