@@ -5,6 +5,7 @@ using Starlight.Content.Characters;
 using Starlight.Content.Items.Weapons;
 using Starlight.Source;
 using Starlight.Source.Engine;
+using Starlight.Source.Engine.Inventory;
 using Starlight.Source.Engine.Weapons;
 using System;
 using System.Collections.Generic;
@@ -68,6 +69,13 @@ namespace Starlight
             Bow bow = new Bow(pos, facingDirection, projectileBasic);
 
             inventory.Add(bow);
+
+            Hammer hammer = new Hammer(pos, facingDirection);
+            Spear spear = new Spear(pos, facingDirection);
+            MagicSword magicSword = new MagicSword(pos, facingDirection);
+            inventory.Add(hammer);
+            inventory.Add(spear);
+            inventory.Add(magicSword);
         }
 
         public override void Update(GameTime gameTime)
@@ -220,6 +228,21 @@ namespace Starlight
             if (keyboardState.IsKeyDown(Keys.D2) && prevKeyboardState.IsKeyUp(Keys.D2))
             {
                 inventory.Equip(0);
+                currentWeapon = inventory.EquippedWeapon;
+            }
+            if (keyboardState.IsKeyDown(Keys.D3) && prevKeyboardState.IsKeyUp(Keys.D3))
+            {
+                inventory.Equip(2);
+                currentWeapon = inventory.EquippedWeapon;
+            }
+            if (keyboardState.IsKeyDown(Keys.D4) && prevKeyboardState.IsKeyUp(Keys.D4))
+            {
+                inventory.Equip(3);
+                currentWeapon = inventory.EquippedWeapon;
+            }
+            if (keyboardState.IsKeyDown(Keys.D5) && prevKeyboardState.IsKeyUp(Keys.D5))
+            {
+                inventory.Equip(4);
                 currentWeapon = inventory.EquippedWeapon;
             }
 

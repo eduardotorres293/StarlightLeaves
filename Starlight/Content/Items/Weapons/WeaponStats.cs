@@ -17,5 +17,7 @@ namespace Starlight.Content.Items.Weapons
         public float Range { get; set; }
 
         public float AttackDuration { get; set; } = 0.15f;
+
+        public float TrailLifetime { get; set; } = 0.08f;
     }
 }

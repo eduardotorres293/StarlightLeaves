@@ -24,12 +24,13 @@ namespace Starlight.Source.Engine.Weapons
         }
         private bool canDealDamage;
         private HashSet<Enemy> hitEnemies = new();
-        private List<Rectangle> attackTrail = new();
+        private List<Hitbox> attackTrail = new();
         private SpriteEffects spriteEffect = SpriteEffects.None;
         private Vector2 currentDirection;
         public WeaponStats Stats { get; } = new();
         public Vector2 pos;
         private Vector2 originalPos;
+        private Vector2 playerPos;
         public float rot;
 
         /*** REMVOER LUEGO ES HITBOX***/
@@ -78,6 +79,18 @@ namespace Starlight.Source.Engine.Weapons
 
         public virtual void Update(GameTime gameTime, Vector2 playerPos)
         {
+            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+            for (int i = attackTrail.Count - 1; i >= 0; i--)
+            {
+                attackTrail[i].Update(deltaTime);
+
+                if (attackTrail[i].Expired)
+                    attackTrail.RemoveAt(i);
+            }
+
+            this.playerPos = playerPos;
+
             if (!isAttacking)
                 pos = playerPos;
 
@@ -143,10 +156,11 @@ namespace Starlight.Source.Engine.Weapons
                     Color.Yellow * 0.3f
                 );
             }
-            foreach (Rectangle box in attackTrail)
+            foreach (Hitbox box in attackTrail)
             {
+                float alpha = box.LifeTime / box.MaxLifeTime;
                 DrawRectangle(
-                    box,
+                    box.Box,
                     Color.Red * 0.25f
                 );
             }
@@ -197,6 +211,7 @@ namespace Starlight.Source.Engine.Weapons
             {
                 case AttackType.Horizontal:
                     {
+                        pos = playerPos;
                         canDealDamage = true;
                         float horizontalAngle =
                             MathHelper.Lerp(
@@ -212,36 +227,41 @@ namespace Starlight.Source.Engine.Weapons
 
                 case AttackType.Overhead:
                     {
-                        if (attackProgress >= 0.95f)
-                        {
-                            canDealDamage = true;
-                        }
+                        bool vertical = Math.Abs(attackDirection.Y) > Math.Abs(attackDirection.X);
 
-                        Vector2 baseDir = attackDirection;
-
-                        if (Math.Abs(baseDir.Y) > Math.Abs(baseDir.X))
+                        if (vertical)
                         {
                             rot = GetBaseRotation();
 
-                            float distance = MathHelper.Lerp(
-                                -Stats.Range,
-                                0,
-                                attackProgress
-                            );
+                            float t = 1f - MathF.Pow(1f - attackProgress, 3f);
+                            float distance = MathHelper.Lerp(0f, 50f, t);
 
-                            pos = originalPos + attackDirection * distance;
+                            pos = playerPos + attackDirection * distance;
+
+                            canDealDamage = attackProgress >= 0.98f;
                         }
                         else
                         {
-                            float directionSign = attackDirection.X >= 0 ? 1f : -1f;
+                            pos = playerPos;
+                            if (attackProgress >= 0.95f)
+                                canDealDamage = true;
 
-                            float overheadAngle = MathHelper.Lerp(
-                                -MathHelper.PiOver2,
-                                MathHelper.PiOver2,
-                                attackProgress
-                            ) * directionSign;
-
-                            rot = GetBaseRotation() + overheadAngle;
+                            if (attackDirection.X > 0)
+                            {
+                                rot = MathHelper.Lerp(
+                                    -MathHelper.PiOver2,
+                                    0f,
+                                    attackProgress
+                                );
+                            }
+                            else
+                            {
+                                rot = MathHelper.Lerp(
+                                    -MathHelper.PiOver2,
+                                    -MathHelper.Pi,
+                                    attackProgress
+                                );
+                            }
                         }
 
                         break;
@@ -251,13 +271,10 @@ namespace Starlight.Source.Engine.Weapons
                         canDealDamage = true;
                         rot = GetBaseRotation();
 
-                        float distance =
-                            MathF.Sin(
-                                attackProgress * MathF.PI
-                            ) * 50f;
+                        float distance = MathF.Sin(attackProgress * MathF.PI) * 50f;
 
 
-                        pos = originalPos +
+                        pos = playerPos +
                             attackDirection * distance;
 
                         break;
@@ -333,7 +350,7 @@ namespace Starlight.Source.Engine.Weapons
             );
 
 
-            attackTrail.Add(currentHitbox);
+            attackTrail.Add( new Hitbox(currentHitbox, Stats.TrailLifetime));
 
 
             foreach (Enemy enemy in enemies)
@@ -342,9 +359,9 @@ namespace Starlight.Source.Engine.Weapons
                     continue;
 
 
-                foreach (Rectangle box in attackTrail)
+                foreach (Hitbox box in attackTrail)
                 {
-                    if (box.Intersects(enemy.Hitbox))
+                    if (box.Box.Intersects(enemy.Hitbox))
                     {
                         enemy.TakeDamage(Stats.Damage);
                         hitEnemies.Add(enemy);

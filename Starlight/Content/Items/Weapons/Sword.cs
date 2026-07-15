@@ -21,7 +21,7 @@ namespace Starlight.Content.Items.Weapons
             Stats.AttackSpeed = 1.2f;
             Stats.Range = 60f;
             
-            attackType = AttackType.Overhead;
+            attackType = AttackType.Horizontal;
             Stats.AttackDuration = 0.45f;
         }
 
