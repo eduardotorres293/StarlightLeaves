@@ -51,6 +51,7 @@ namespace Starlight.Source.Engine.Weapons
         protected AttackType attackType = AttackType.None;
         private float attackAngle;
         private float attackProgress;
+        private Vector2 stabHitPosition;
         private Vector2 attackDirection;
         Texture2D texture;
 
@@ -268,14 +269,26 @@ namespace Starlight.Source.Engine.Weapons
                     }
                 case AttackType.Stab:
                     {
-                        canDealDamage = true;
                         rot = GetBaseRotation();
 
-                        float distance = MathF.Sin(attackProgress * MathF.PI) * 50f;
+                        float distance;
 
+                        if (attackProgress < 0.5f)
+                        {
+                            float t = attackProgress * 2f;
+                            distance = MathHelper.Lerp(0f, Stats.Range, t);
+                        }
+                        else
+                        {
+                            float t = (attackProgress - 0.5f) * 2f;
+                            distance = MathHelper.Lerp(Stats.Range, 0f, t);
+                        }
 
-                        pos = playerPos +
-                            attackDirection * distance;
+                        pos = playerPos + attackDirection * distance;
+
+                        stabHitPosition = playerPos + attackDirection * distance;
+
+                        canDealDamage = true;
 
                         break;
                     }
@@ -283,12 +296,21 @@ namespace Starlight.Source.Engine.Weapons
         }
         private void UpdateHitbox()
         {
-            Vector2 direction = new Vector2(
-                MathF.Cos(rot),
-                MathF.Sin(rot)
-            );
+            Vector2 hitPos;
 
-            Vector2 hitPos = pos + direction * Stats.Range;
+            if (attackType == AttackType.Stab)
+            {
+                hitPos = GetWeaponTipPosition();
+            }
+            else
+            {
+                Vector2 direction = new Vector2(
+                    MathF.Cos(rot),
+                    MathF.Sin(rot)
+                );
+
+                hitPos = pos + direction * Stats.Range;
+            }
 
 
             // Hitbox real de daño
@@ -298,12 +320,15 @@ namespace Starlight.Source.Engine.Weapons
                 50,
                 50
             );
-
+            Vector2 rangeDirection = new Vector2(
+                MathF.Cos(rot),
+                MathF.Sin(rot)
+            );
 
             // Área máxima del rango
             rangeBox = new Rectangle(
-                (int)(pos.X + direction.X * Stats.Range / 2) - 10,
-                (int)(pos.Y + direction.Y * Stats.Range / 2) - 10,
+                (int)(pos.X + rangeDirection.X * Stats.Range / 2) - 10,
+                (int)(pos.Y + rangeDirection.Y * Stats.Range / 2) - 10,
                 (int)Stats.Range,
                 20
             );
@@ -327,19 +352,39 @@ namespace Starlight.Source.Engine.Weapons
                 attackDirection.X
             );
         }
+        private Vector2 GetWeaponTipPosition()
+        {
+            Vector2 direction = new Vector2(
+                MathF.Cos(rot),
+                MathF.Sin(rot)
+            );
+
+            float bladeLength = texture.Width * Scale * 0.85f;
+
+            return pos + direction * bladeLength;
+        }
         private void CheckHit()
         {
             if (enemies == null)
                 return;
 
 
-            Vector2 direction = new Vector2(
-                MathF.Cos(rot),
-                MathF.Sin(rot)
-            );
+            Vector2 hitPos;
 
+            if (attackType == AttackType.Stab)
+            {
+                hitPos = GetWeaponTipPosition();
+            }
+            else
+            {
+                Vector2 direction = new Vector2(
+                    MathF.Cos(rot),
+                    MathF.Sin(rot)
+                );
 
-            Vector2 hitPos = pos + direction * Stats.Range;
+                hitPos = pos + direction * Stats.Range;
+            }
+
 
 
             Rectangle currentHitbox = new Rectangle(

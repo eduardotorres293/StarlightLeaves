@@ -60,7 +60,9 @@ namespace Starlight
             this.camera = camera;
             this.projectileBasic = projectileBasic;
 
-            health = 100;
+            hitboxSize = new Vector2(32, 64);
+
+            health = 1000;
             Sword sword = new Sword(pos, facingDirection);
 
             inventory.Add(sword);
@@ -84,6 +86,9 @@ namespace Starlight
             if (invulnerabilityTimer > 0)
             {
                 invulnerabilityTimer -= deltaTime;
+
+                if (invulnerabilityTimer < 0)
+                    invulnerabilityTimer = 0;
             }
 
             if (!canDodge)
@@ -129,7 +134,6 @@ namespace Starlight
                 facingDirection = direction;
             }
 
-            // Detectar si la tecla de esquivar (LeftControl) fue presionada
             bool dodgePressed = keyboardState.IsKeyDown(Keys.LeftControl) && prevKeyboardState.IsKeyUp(Keys.LeftControl);
             bool quickStep = keyboardState.IsKeyDown(Keys.Space) && prevKeyboardState.IsKeyUp(Keys.Space);
 
@@ -137,12 +141,11 @@ namespace Starlight
             {
                 isDodging = true;
                 dodgeTimer = dodgeDuration;
-                invulnerabilityTimer = 0.20f;
+                GiveInvulnerability(30f);
 
                 canDodge = false;
                 currDodgeCooldown = dodgeCooldown;
 
-                // Si esta quieto, esquiva hacia donde mira
                 dashDirection = direction != Vector2.Zero
                     ? direction
                     : facingDirection;
@@ -151,8 +154,7 @@ namespace Starlight
             {
                 isQuickStepping = true;
                 quickStepTimer = quickStepDuration;
-
-                invulnerabilityTimer = 0.08f;
+                GiveInvulnerability(0.08f);
 
                 canQuickStep = false;
                 currQuickStepCooldown = quickStepCooldown;
@@ -275,9 +277,13 @@ namespace Starlight
 
             base.TakeDamage(damage);
 
-            Console.WriteLine($"Player recibió {damage} daño. Vida: {health}");
+            GiveInvulnerability(1.0f);
+            //Console.WriteLine($"Player recibió {damage} daño. Vida: {health}");
         }
-
+        private void GiveInvulnerability(float time)
+        {
+            invulnerabilityTimer = MathF.Max(invulnerabilityTimer, time);
+        }
         protected override void Die()
         {
             isAlive = false;

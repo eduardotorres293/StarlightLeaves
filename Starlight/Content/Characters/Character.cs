@@ -1,6 +1,8 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Starlight.Content.Characters.Mobs;
+using Starlight.Source;
 using Starlight.Source.Engine;
 using System;
 using System.Collections.Generic;
@@ -22,6 +24,7 @@ namespace Starlight.Content.Characters
         protected float damageFlashTimer;
         public Vector2 pos { get; protected set; }
         public Vector2 dim { get; protected set; }
+        public Vector2 hitboxSize { get; protected set; }
 
         public float speed { get; protected set; }
         public int health { get; protected set; }
@@ -31,6 +34,8 @@ namespace Starlight.Content.Characters
         {
             pos = position;
             dim = dimension;
+
+            hitboxSize = dimension;
 
             Texture = CharBasic.content.Load<Texture2D>(path);
 
@@ -97,9 +102,10 @@ namespace Starlight.Content.Characters
                 return;
 
             System.Diagnostics.Debug.WriteLine($"Daño recibido: {damage}");
+            System.Diagnostics.Debug.WriteLine($"Vida restante: {health}");
             health -= damage;
             damageFlashTimer = 1f;
-            System.Diagnostics.Debug.WriteLine($"Vida restante: {health}");
+
 
             if (health <= 0)
             {
@@ -117,10 +123,10 @@ namespace Starlight.Content.Characters
             get
             {
                 return new Rectangle(
-                    (int)(pos.X - dim.X / 2),
-                    (int)(pos.Y - dim.Y / 2),
-                    (int)dim.X,
-                    (int)dim.Y
+                    (int)(pos.X - hitboxSize.X / 2),
+                    (int)(pos.Y - hitboxSize.Y / 2),
+                    (int)hitboxSize.X,
+                    (int)hitboxSize.Y
                 );
             }
         }

@@ -67,7 +67,7 @@ namespace Starlight
 
             // TODO: Add your drawing code here
 
-            CharBasic.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, transformMatrix: camera.transform);
+            CharBasic.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, transformMatrix: camera.transform);
 
             area.Draw();
 

@@ -14,7 +14,7 @@ namespace Starlight.Content.Items.Weapons
     public class Bow : RangedWeapon
     {
         public Bow(Vector2 position, Vector2 direction, ProjectileBasic projectileManager)
-        : base("Items/Images/bow1", position, direction, 1f, projectileManager)
+        : base("Items/Images/bow1", position, direction, 2f, projectileManager)
         {
             Stats.Damage = 50;
             Stats.Knockback = 4f;

@@ -13,6 +13,12 @@ namespace Starlight.Source
 {
     public class Projectiles
     {
+        public enum ProjectileOwner
+        {
+            Player,
+            Enemy
+        }
+        public ProjectileOwner Owner { get; private set; }
         public float rot;
         public bool rotateToDir;
         public int Damage { get; private set; }
@@ -25,13 +31,15 @@ namespace Starlight.Source
 
         Texture2D texture;
 
-        public Projectiles(string texturePath, Vector2 position, Vector2 direction, float scale, int damage, bool rotateToDir = false)
+        public Projectiles(string texturePath, Vector2 position, Vector2 direction, float scale, int damage, ProjectileOwner owner, bool rotateToDir = false)
         {
             texture = CharBasic.content.Load<Texture2D>(texturePath);
 
             pos = position;
             dir = direction;
             Scale = scale;
+
+            Owner = owner;
 
             this.rotateToDir = rotateToDir;
 
@@ -49,13 +57,6 @@ namespace Starlight.Source
             Rectangle area = cameraBounds;
             pos += dir * Speed * (float)gameTime.ElapsedGameTime.TotalSeconds;
             area.Inflate(200, 200);
-
-            Rectangle projectileRect = new Rectangle(
-                (int)(pos.X - texture.Width * Scale / 2),
-                (int)(pos.Y - texture.Height * Scale / 2),
-                (int)(texture.Width * Scale),
-                (int)(texture.Height * Scale)
-            );
 
             if (!area.Intersects(Hitbox))
             {

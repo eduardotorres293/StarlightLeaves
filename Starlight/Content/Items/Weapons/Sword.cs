@@ -13,7 +13,7 @@ namespace Starlight.Content.Items.Weapons
     public class Sword : MeleeWeapon
     {
         public Sword(Vector2 position, Vector2 direction)
-        : base("Items/Images/sword", position, direction, 3f)
+        : base("Items/Images/sword", position, direction, 2f)
         {
             Stats.Damage = 25;
             Stats.Knockback = 4f;

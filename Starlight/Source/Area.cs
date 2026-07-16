@@ -19,8 +19,16 @@ namespace Starlight.Source
         public Area(Camera camera)
         {
             this.camera = camera;
-            player1 = new Player("Sprites/player", new Vector2(300, 300), new Vector2(100, 100), camera, projectileBasic);
-            enemies.Add(new Bandit(player1, new Vector2(500, 500), new Vector2(100, 100)));
+            player1 = new Player("Sprites/player", new Vector2(300, 300), new Vector2(64, 64), camera, projectileBasic);
+            enemies.Add(new Bandit(player1, new Vector2(800, 800), new Vector2(64, 64), projectileBasic));
+            enemies.Add(
+    new Archer(
+        player1,
+        new Vector2(500, 500),
+        new Vector2(64, 64),
+        projectileBasic
+    )
+);
 
             player1.inventory.SetEnemies(enemies);
         }
@@ -52,15 +60,29 @@ namespace Starlight.Source
         {
             foreach (Projectiles projectile in projectileBasic.Projectiles)
             {
-                foreach (Enemy enemy in enemies)
+                if (projectile.Owner == Projectiles.ProjectileOwner.Player)
                 {
-                    if (projectile.Hitbox.Intersects(enemy.Hitbox))
+                    foreach (Enemy enemy in enemies)
                     {
-                        System.Diagnostics.Debug.WriteLine("HIT");
-                        enemy.TakeDamage(projectile.Damage);
+                        if (projectile.Hitbox.Intersects(enemy.Hitbox))
+                        {
+                            System.Diagnostics.Debug.WriteLine("Enemigo golpeado");
+
+                            enemy.TakeDamage(projectile.Damage);
+
+                            projectile.isThere = false;
+                            break;
+                        }
+                    }
+                }
+
+                else if (projectile.Owner == Projectiles.ProjectileOwner.Enemy)
+                {
+                    if (projectile.Hitbox.Intersects(player1.Hitbox))
+                    {
+                        player1.TakeDamage(projectile.Damage);
 
                         projectile.isThere = false;
-                        break;
                     }
                 }
             }
