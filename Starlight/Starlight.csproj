@@ -72,7 +72,6 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Content\NewFolder\" />
     <Folder Include="Source\Engine\Interfaces\" />
   </ItemGroup>
   <Target Name="RestoreDotnetTools" BeforeTargets="CollectPackageReferences">

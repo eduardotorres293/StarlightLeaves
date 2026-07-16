@@ -20,6 +20,13 @@ namespace Starlight.Content.Characters.Mobs
             Melee,
             Projectile
         }
+        public enum CombatStyle
+        {
+            Melee,
+            Ranged,
+            Hybrid
+        }
+        protected CombatStyle combatStyle = CombatStyle.Melee;
         protected ProjectileBasic projectileManager;
         protected Player player;
 
@@ -29,6 +36,10 @@ namespace Starlight.Content.Characters.Mobs
         private float meleeCooldownTimer = 0f;
         private float projectileCooldownTimer = 0f;
 
+        protected float secondaryAttackCooldown = 5f;
+        private float secondaryAttackTimer = 0f;
+
+        protected float projectileChance = 0.3f;
 
         protected float attackCooldown = 1f;
         private float currentAttackCooldown = 0f;
@@ -59,10 +70,14 @@ namespace Starlight.Content.Characters.Mobs
                 return;
 
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
-
             if (meleeCooldownTimer > 0)
             {
                 meleeCooldownTimer -= deltaTime;
+            }
+
+            if (secondaryAttackTimer > 0)
+            {
+                secondaryAttackTimer -= deltaTime;
             }
 
             if (projectileCooldownTimer > 0)
@@ -70,32 +85,81 @@ namespace Starlight.Content.Characters.Mobs
                 projectileCooldownTimer -= deltaTime;
             }
 
-            Vector2 direction = player.pos - pos;
-
-            float distance = direction.Length();
-
-            if (canFlee && distance < fleeRange)
+            if (stunTimer > 0)
             {
-                FleeFromPlayer(direction, deltaTime);
-            }
-            else if (distance < meleeRange && attacks.Contains(AttackType.Melee))
-            {
-                TryAttack(AttackType.Melee);
-            }
-            else if (distance < projectileRange && attacks.Contains(AttackType.Projectile))
-            {
-                TryAttack(AttackType.Projectile);
-
-                if (distance > projectileRange * 0.5f)
-                {
-                    MoveTowardsPlayer(direction, deltaTime);
-                }
+                stunTimer -= deltaTime;
             }
             else
             {
-                MoveTowardsPlayer(direction, deltaTime);
+                Vector2 direction = player.pos - pos;
+
+                float distance = direction.Length();
+
+                if (canFlee && distance < fleeRange)
+                {
+                    FleeFromPlayer(direction, deltaTime);
+                }
+                else if (distance < meleeRange && attacks.Contains(AttackType.Melee))
+                {
+                    TryAttack(AttackType.Melee);
+
+                    if (combatStyle == CombatStyle.Hybrid)
+                    {
+                        TrySecondaryAttack();
+                    }
+                }
+                else
+                {
+                    switch (combatStyle)
+                    {
+                        case CombatStyle.Melee:
+
+                            MoveTowardsPlayer(direction, deltaTime);
+                            break;
+
+
+                        case CombatStyle.Ranged:
+
+                            if (distance < fleeRange)
+                            {
+                                FleeFromPlayer(direction, deltaTime);
+                            }
+                            else if (distance < projectileRange)
+                            {
+                                TryAttack(AttackType.Projectile);
+                            }
+                            else
+                            {
+                                MoveTowardsPlayer(direction, deltaTime);
+                            }
+
+                            break;
+
+
+                        case CombatStyle.Hybrid:
+
+                            MoveTowardsPlayer(direction, deltaTime);
+                            break;
+                    }
+                }
             }
+            UpdateKnockback(deltaTime);
             UpdateDamageFlash(deltaTime);
+            UpdatePhysicalInvulnerability(deltaTime);
+        }
+        protected virtual void TrySecondaryAttack()
+        {
+            if (!attacks.Contains(AttackType.Projectile))
+                return;
+
+            if (secondaryAttackTimer > 0)
+                return;
+
+            if (Random.Shared.NextDouble() <= projectileChance)
+            {
+                ProjectileAttack();
+                secondaryAttackTimer = secondaryAttackCooldown;
+            }
         }
         private void MoveTowardsPlayer(Vector2 direction, float deltaTime)
         {
@@ -176,20 +240,32 @@ namespace Starlight.Content.Characters.Mobs
         protected virtual void MeleeAttack()
         {
             player.TakeDamage(meleeDamage);
+
+            Vector2 dir = player.pos - pos;
+            player.ApplyKnockback(dir, 400f);
         }
+
+        protected string projectileSprite = "Sprites/bullet";
+        protected float projectileScale = 1f;
+        protected bool projectileDir = true;
         protected virtual void ProjectileAttack()
         {
-            Vector2 direction = player.pos - pos;
+            Vector2 dir = player.pos - pos;
 
+            ShootProjectile(dir);
+        }
+
+        protected void ShootProjectile(Vector2 direction)
+        {
             projectileManager.Add(
                 new Projectiles(
-                    "Sprites/bullet",
+                    projectileSprite,
                     pos,
                     direction,
-                    1f,
+                    projectileScale,
                     projectileDamage,
                     Projectiles.ProjectileOwner.Enemy,
-                    true
+                    projectileDir
                 )
             );
         }

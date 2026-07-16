@@ -13,8 +13,8 @@ namespace Starlight.Content.Items.Weapons
 {
     public class Bow : RangedWeapon
     {
-        public Bow(Vector2 position, Vector2 direction, ProjectileBasic projectileManager)
-        : base("Items/Images/bow1", position, direction, 2f, projectileManager)
+        public Bow(Vector2 position, Vector2 direction, ProjectileBasic projectileManager, Player player)
+        : base("Items/Images/bow1", position, direction, 2f, projectileManager, player)
         {
             Stats.Damage = 50;
             Stats.Knockback = 4f;
@@ -22,10 +22,10 @@ namespace Starlight.Content.Items.Weapons
             Stats.AttackSpeed = 2f;
             Stats.Range = 60f;
         }
-
-        public override void Update(GameTime gameTime, Vector2 playerPos)
+        protected override bool followPlayer => true;
+        public override void Update(GameTime gameTime, Vector2 playerPos, Vector2 playerHitbox)
         {
-            base.Update(gameTime, playerPos);
+            base.Update(gameTime, playerPos, playerHitbox);
         }
         protected override void Shoot()
         {
@@ -33,13 +33,27 @@ namespace Starlight.Content.Items.Weapons
                 MathF.Cos(rot),
                 MathF.Sin(rot)
             );
-            Vector2 spawn = pos + dir * 40f;
+            Vector2 spawn = GetWeaponTipPosition() + dir * 40f;
             ShootProjectile(new Arrow(
                 pos,
                 dir,
                 12,
                 Stats.Damage
             ));
+        }
+
+        //** Añadir todo esto a cada arma a distancia
+        protected override Vector2 GetDrawOrigin()
+        {
+            return new Vector2(
+                texture.Width / 2f,
+                texture.Height / 2f
+            );
+        }
+
+        protected override Vector2 GetWeaponOrigin()
+        {
+            return playerPos;
         }
     }
 }

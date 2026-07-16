@@ -21,6 +21,9 @@ namespace Starlight.Source
             this.camera = camera;
             player1 = new Player("Sprites/player", new Vector2(300, 300), new Vector2(64, 64), camera, projectileBasic);
             enemies.Add(new Bandit(player1, new Vector2(800, 800), new Vector2(64, 64), projectileBasic));
+            enemies.Add(new Bandit(player1, new Vector2(700, 800), new Vector2(64, 64), projectileBasic));
+            enemies.Add(new Bandit(player1, new Vector2(600, 800), new Vector2(64, 64), projectileBasic));
+            enemies.Add(new Monster1(player1, new Vector2(600, 800), new Vector2(64, 64), projectileBasic));
             enemies.Add(
     new Archer(
         player1,

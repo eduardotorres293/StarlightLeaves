@@ -2,11 +2,13 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Starlight.Content.Characters;
+using Starlight.Content.Equipment.Trinkets;
 using Starlight.Content.Items.Weapons;
 using Starlight.Source;
 using Starlight.Source.Engine;
 using Starlight.Source.Engine.Inventory;
 using Starlight.Source.Engine.Weapons;
+using Starlight.Source.Map;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,6 +20,8 @@ namespace Starlight
     public class Player : Character
     {
         public WeaponBasic inventory { get; } = new WeaponBasic();
+        public PlayerStats Stats { get; private set; } = new PlayerStats();
+        public List<TrinketBase> Trinkets { get; } = new();
         private ProjectileBasic projectileBasic;
         private Weapon currentWeapon;
         private Camera camera;
@@ -55,6 +59,7 @@ namespace Starlight
 
         private float invulnerabilityTimer = 0f;
         public bool IsInvulnerable => invulnerabilityTimer > 0;
+
         public Player(string path, Vector2 position, Vector2 dimension, Camera camera, ProjectileBasic projectileBasic) : base(path, position, dimension)
         {
             this.camera = camera;
@@ -63,26 +68,35 @@ namespace Starlight
             hitboxSize = new Vector2(32, 64);
 
             health = 1000;
-            Sword sword = new Sword(pos, facingDirection);
+            Sword sword = new Sword(pos, facingDirection, this);
 
             inventory.Add(sword);
 
             currentWeapon = sword;
-            Bow bow = new Bow(pos, facingDirection, projectileBasic);
+            Bow bow = new Bow(pos, facingDirection, projectileBasic, this);
 
             inventory.Add(bow);
 
-            Hammer hammer = new Hammer(pos, facingDirection);
-            Spear spear = new Spear(pos, facingDirection);
-            MagicSword magicSword = new MagicSword(pos, facingDirection);
+            Hammer hammer = new Hammer(pos, facingDirection, this);
+            Spear spear = new Spear(pos, facingDirection, this);
+            MagicSword magicSword = new MagicSword(pos, facingDirection, this);
+            Shotgun shotgun = new Shotgun(pos, facingDirection, projectileBasic, this);
+            HeavyShotgun heavyShotgun = new HeavyShotgun(pos, facingDirection, projectileBasic, this);
             inventory.Add(hammer);
             inventory.Add(spear);
             inventory.Add(magicSword);
+            inventory.Add(shotgun);
+            inventory.Add(heavyShotgun);
+
+            StrenghtRing strenghtRing = new StrenghtRing();
+            EquipTrinket(strenghtRing);
         }
 
         public override void Update(GameTime gameTime)
         {
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            UpdateKnockback(deltaTime);
+
             if (invulnerabilityTimer > 0)
             {
                 invulnerabilityTimer -= deltaTime;
@@ -247,6 +261,16 @@ namespace Starlight
                 inventory.Equip(4);
                 currentWeapon = inventory.EquippedWeapon;
             }
+            if (keyboardState.IsKeyDown(Keys.D6) && prevKeyboardState.IsKeyUp(Keys.D6))
+            {
+                inventory.Equip(5);
+                currentWeapon = inventory.EquippedWeapon;
+            }
+            if (keyboardState.IsKeyDown(Keys.D7) && prevKeyboardState.IsKeyUp(Keys.D7))
+            {
+                inventory.Equip(6);
+                currentWeapon = inventory.EquippedWeapon;
+            }
 
             if (!isDodging && !isQuickStepping && mouseState.LeftButton == ButtonState.Pressed && prevMouseState.LeftButton == ButtonState.Released)
             {
@@ -258,7 +282,7 @@ namespace Starlight
 
             if (currentWeapon != null)
             {
-                currentWeapon.Update(gameTime, pos);
+                currentWeapon.Update(gameTime, pos, hitboxSize);
             }
 
             UpdateDamageFlash(deltaTime);
@@ -269,6 +293,11 @@ namespace Starlight
             base.Draw();
 
             currentWeapon?.Draw();
+        }
+        public void EquipTrinket(TrinketBase trinket)
+        {
+            Trinkets.Add(trinket);
+            trinket.Equip(Stats);
         }
         public override void TakeDamage(int damage)
         {

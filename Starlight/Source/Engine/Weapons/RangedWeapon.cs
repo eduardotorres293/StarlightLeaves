@@ -12,8 +12,8 @@ namespace Starlight.Source.Engine.Weapons
     public abstract class RangedWeapon : Weapon
     {
         protected ProjectileBasic projectileManager;
-        protected RangedWeapon(string texturePath, Vector2 position, Vector2 direction, float scale, ProjectileBasic projectileManager)
-        : base(texturePath, position, direction, scale)
+        protected RangedWeapon(string texturePath, Vector2 position, Vector2 direction, float scale, ProjectileBasic projectileManager, Player player)
+        : base(texturePath, position, direction, scale, player)
         {
             this.projectileManager = projectileManager;
         }

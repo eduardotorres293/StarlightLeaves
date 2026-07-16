@@ -20,7 +20,13 @@ namespace Starlight.Content.Characters
         private Texture2D pixel;
         public bool showHitbox = true;
 
+        protected Vector2 kbVelocity = Vector2.Zero;
+        protected float kbFriction = 10f;
 
+        protected float knockbackResistance = 1f;
+
+        public bool isStunned = false;
+        protected float stunTimer;
         protected float damageFlashTimer;
         public Vector2 pos { get; protected set; }
         public Vector2 dim { get; protected set; }
@@ -28,6 +34,10 @@ namespace Starlight.Content.Characters
 
         public float speed { get; protected set; }
         public int health { get; protected set; }
+
+        protected float physicalDamageCooldown = 0f;
+
+        public float PhysicalInvulnerabilityTime = 0.08f;
 
         protected Texture2D Texture;
         protected Character(string path, Vector2 position, Vector2 dimension) 
@@ -96,6 +106,11 @@ namespace Starlight.Content.Characters
             if (damageFlashTimer > 0)
                 damageFlashTimer -= deltaTime;
         }
+        protected void UpdatePhysicalInvulnerability(float deltaTime)
+        {
+            if (physicalDamageCooldown > 0)
+                physicalDamageCooldown -= deltaTime;
+        }
         public virtual void TakeDamage(int damage)
         {
             if (health <= 0)
@@ -111,6 +126,62 @@ namespace Starlight.Content.Characters
             {
                 health = 0;
                 Die();
+            }
+        }
+        public virtual void TakePhysicalDamage(int damage)
+        {
+            if (health <= 0)
+                return;
+
+
+            if (physicalDamageCooldown > 0)
+                return;
+
+            physicalDamageCooldown = PhysicalInvulnerabilityTime;
+            System.Diagnostics.Debug.WriteLine($"Daño físico recibido: {damage}");
+            System.Diagnostics.Debug.WriteLine($"Vida restante: {health - damage}");
+            health -= damage;
+
+            damageFlashTimer = 1f;
+
+
+            if (health <= 0)
+            {
+                health = 0;
+                Die();
+            }
+        }
+        public virtual void ApplyKnockback(Vector2 direction, float force)
+        {
+            if(direction != Vector2.Zero)
+                direction.Normalize();
+
+            kbVelocity += direction * (force / knockbackResistance);
+
+            const float maxKnockbackSpeed = 1200f;
+
+            if (kbVelocity.LengthSquared() > maxKnockbackSpeed * maxKnockbackSpeed)
+            {
+                kbVelocity.Normalize();
+                kbVelocity *= maxKnockbackSpeed;
+            }
+
+            stunTimer = MathF.Max(stunTimer, 0.15f);
+        }
+        protected void UpdateKnockback(float deltaTime)
+        {
+            if (kbVelocity.LengthSquared() > 0.01f)
+            {
+                pos += kbVelocity * deltaTime;
+
+                kbVelocity = Vector2.Lerp(
+                    kbVelocity,
+                    Vector2.Zero,
+                    kbFriction * deltaTime);
+            }
+            else
+            {
+                kbVelocity = Vector2.Zero;
             }
         }
 

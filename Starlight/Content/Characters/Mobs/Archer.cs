@@ -12,6 +12,7 @@ namespace Starlight.Content.Characters.Mobs
     {
         public Archer(Player player, Vector2 position, Vector2 dimension, ProjectileBasic projectileManager) : base("Items/Images/Bandit", position, dimension, player, projectileManager)
         {
+            combatStyle = CombatStyle.Ranged;
             attacks.Add(AttackType.Projectile);
 
             canFlee = true;
@@ -19,14 +20,11 @@ namespace Starlight.Content.Characters.Mobs
             speed = 180f;
             health = 1000;
 
-            meleeDamage = 25;
             projectileDamage = 10;
-
-            meleeRange = 100f;
             projectileRange = 800f;
-
-            meleeCooldown = 0.5f;
             projectileCooldown = 2f;
-        }
+
+            projectileSprite = "Sprites/arrow";
+    }
     }
 }

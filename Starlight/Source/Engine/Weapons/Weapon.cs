@@ -22,15 +22,21 @@ namespace Starlight.Source.Engine.Weapons
             Overhead,
             Stab
         }
+        protected Player player;
+
+        private float stabDistance;
+
+        private Vector2 weaponOriginOffset = new Vector2(0, 32);
+        protected virtual bool followPlayer => false;
+
         private bool canDealDamage;
-        private HashSet<Enemy> hitEnemies = new();
+        //private HashSet<Enemy> hitEnemies = new();
         private List<Hitbox> attackTrail = new();
         private SpriteEffects spriteEffect = SpriteEffects.None;
         private Vector2 currentDirection;
         public WeaponStats Stats { get; } = new();
         public Vector2 pos;
-        private Vector2 originalPos;
-        private Vector2 playerPos;
+        protected Vector2 playerPos;
         public float rot;
 
         /*** REMVOER LUEGO ES HITBOX***/
@@ -42,6 +48,9 @@ namespace Starlight.Source.Engine.Weapons
 
 
         public float Scale;
+        protected float HoldDistance = 24f;
+        protected Vector2 playerHitbox;
+
 
         protected List<Enemy> enemies;
 
@@ -51,9 +60,8 @@ namespace Starlight.Source.Engine.Weapons
         protected AttackType attackType = AttackType.None;
         private float attackAngle;
         private float attackProgress;
-        private Vector2 stabHitPosition;
         private Vector2 attackDirection;
-        Texture2D texture;
+        protected Texture2D texture;
 
         protected bool isAttacking = false;
         private float attackTimer = 0f;
@@ -62,9 +70,9 @@ namespace Starlight.Source.Engine.Weapons
 
         protected float cooldown;
 
-        public bool CanAttack => cooldown <= 0;
+        public bool CanAttack => cooldown <= 0 && !isAttacking;
 
-        public Weapon (string texturePath, Vector2 position, Vector2 direction, float scale)
+        public Weapon (string texturePath, Vector2 position, Vector2 direction, float scale, Player player)
         {
             texture = CharBasic.content.Load<Texture2D>(texturePath);
             pos = position;
@@ -76,10 +84,14 @@ namespace Starlight.Source.Engine.Weapons
             // HITBOX
             pixel = new Texture2D(CharBasic.graphicsDevice, 1, 1);
             pixel.SetData(new[] { Color.White });
+            this.player = player;
         }
 
-        public virtual void Update(GameTime gameTime, Vector2 playerPos)
+        public virtual void Update(GameTime gameTime, Vector2 playerPos, Vector2 playerHitbox)
         {
+            this.playerPos = playerPos;
+            this.playerHitbox = playerHitbox;
+
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             for (int i = attackTrail.Count - 1; i >= 0; i--)
@@ -90,10 +102,8 @@ namespace Starlight.Source.Engine.Weapons
                     attackTrail.RemoveAt(i);
             }
 
-            this.playerPos = playerPos;
-
-            if (!isAttacking)
-                pos = playerPos;
+            if (!isAttacking || followPlayer)
+                pos = GetWeaponOrigin();
 
             if (cooldown > 0)
                 cooldown -= (float)gameTime.ElapsedGameTime.TotalSeconds;
@@ -138,7 +148,7 @@ namespace Starlight.Source.Engine.Weapons
                 null,
                 Color.White,
                 rot,
-                new Vector2(texture.Width * 0.15f, texture.Height / 2f),
+                GetDrawOrigin(),
                 Scale,
                 spriteEffect,
                 0f
@@ -179,13 +189,11 @@ namespace Starlight.Source.Engine.Weapons
 
         public void Attack()
         {
-            canDealDamage = false;
-            hitEnemies.Clear();
-            attackTrail.Clear();
-
-            originalPos = pos;
-            if (!CanAttack)
+            if (!CanAttack || isAttacking)
                 return;
+            canDealDamage = false;
+            //hitEnemies.Clear();
+            attackTrail.Clear();
 
             isAttacking = true;
             attackTimer = Stats.AttackDuration;
@@ -212,7 +220,7 @@ namespace Starlight.Source.Engine.Weapons
             {
                 case AttackType.Horizontal:
                     {
-                        pos = playerPos;
+                        pos = GetWeaponOrigin();
                         canDealDamage = true;
                         float horizontalAngle =
                             MathHelper.Lerp(
@@ -237,13 +245,13 @@ namespace Starlight.Source.Engine.Weapons
                             float t = 1f - MathF.Pow(1f - attackProgress, 3f);
                             float distance = MathHelper.Lerp(0f, 50f, t);
 
-                            pos = playerPos + attackDirection * distance;
+                            pos = GetWeaponOrigin() + attackDirection * distance;
 
                             canDealDamage = attackProgress >= 0.98f;
                         }
                         else
                         {
-                            pos = playerPos;
+                            pos = GetWeaponOrigin();
                             if (attackProgress >= 0.95f)
                                 canDealDamage = true;
 
@@ -271,22 +279,15 @@ namespace Starlight.Source.Engine.Weapons
                     {
                         rot = GetBaseRotation();
 
-                        float distance;
+                        float distance = MathHelper.Lerp(
+                            0f,
+                            Stats.Range,
+                            attackProgress
+                        );
 
-                        if (attackProgress < 0.5f)
-                        {
-                            float t = attackProgress * 2f;
-                            distance = MathHelper.Lerp(0f, Stats.Range, t);
-                        }
-                        else
-                        {
-                            float t = (attackProgress - 0.5f) * 2f;
-                            distance = MathHelper.Lerp(Stats.Range, 0f, t);
-                        }
+                        stabDistance = distance;
 
-                        pos = playerPos + attackDirection * distance;
-
-                        stabHitPosition = playerPos + attackDirection * distance;
+                        pos = GetWeaponOrigin();
 
                         canDealDamage = true;
 
@@ -294,52 +295,20 @@ namespace Starlight.Source.Engine.Weapons
                     }
             }
         }
-        private void UpdateHitbox()
+        protected virtual Vector2 GetDrawOrigin()
         {
-            Vector2 hitPos;
-
-            if (attackType == AttackType.Stab)
-            {
-                hitPos = GetWeaponTipPosition();
-            }
-            else
-            {
-                Vector2 direction = new Vector2(
-                    MathF.Cos(rot),
-                    MathF.Sin(rot)
-                );
-
-                hitPos = pos + direction * Stats.Range;
-            }
-
-
-            // Hitbox real de daño
-            attackBox = new Rectangle(
-                (int)hitPos.X - 25,
-                (int)hitPos.Y - 25,
-                50,
-                50
-            );
-            Vector2 rangeDirection = new Vector2(
-                MathF.Cos(rot),
-                MathF.Sin(rot)
-            );
-
-            // Área máxima del rango
-            rangeBox = new Rectangle(
-                (int)(pos.X + rangeDirection.X * Stats.Range / 2) - 10,
-                (int)(pos.Y + rangeDirection.Y * Stats.Range / 2) - 10,
-                (int)Stats.Range,
-                20
-            );
+            return new Vector2(0, texture.Height);
         }
-
         public void SetDirection(Vector2 direction)
         {
             currentDirection = direction;
+
+            if (isAttacking)
+                return;
+
             rot = MathF.Atan2(direction.Y, direction.X);
 
-            spriteEffect = direction.X < 0 ? SpriteEffects.FlipVertically : SpriteEffects.None;
+            spriteEffect = SpriteEffects.None;
         }
         public void SetEnemies(List<Enemy> enemies)
         {
@@ -352,7 +321,20 @@ namespace Starlight.Source.Engine.Weapons
                 attackDirection.X
             );
         }
-        private Vector2 GetWeaponTipPosition()
+        protected virtual Vector2 GetWeaponOrigin()
+        {
+            Vector2 direction = isAttacking
+                ? attackDirection
+                : currentDirection;
+
+            Vector2 offset = new Vector2(
+                direction.X * (playerHitbox.X * 0.5f),
+                direction.Y * (playerHitbox.Y * 0.5f)
+            );
+
+            return playerPos + offset + direction * HoldDistance;
+        }
+        protected Vector2 GetWeaponTipPosition()
         {
             Vector2 direction = new Vector2(
                 MathF.Cos(rot),
@@ -363,57 +345,86 @@ namespace Starlight.Source.Engine.Weapons
 
             return pos + direction * bladeLength;
         }
+        // El debug de la hitbox
+        private void UpdateHitbox()
+        {
+            attackBox = CreateAttackHitbox();
+        }
         private void CheckHit()
         {
             if (enemies == null)
                 return;
 
-
-            Vector2 hitPos;
-
-            if (attackType == AttackType.Stab)
-            {
-                hitPos = GetWeaponTipPosition();
-            }
-            else
-            {
-                Vector2 direction = new Vector2(
-                    MathF.Cos(rot),
-                    MathF.Sin(rot)
-                );
-
-                hitPos = pos + direction * Stats.Range;
-            }
-
-
-
-            Rectangle currentHitbox = new Rectangle(
-                (int)hitPos.X - 25,
-                (int)hitPos.Y - 25,
-                50,
-                50
-            );
-
+            Rectangle currentHitbox = CreateAttackHitbox();
 
             attackTrail.Add( new Hitbox(currentHitbox, Stats.TrailLifetime));
 
-
             foreach (Enemy enemy in enemies)
             {
-                if (hitEnemies.Contains(enemy))
-                    continue;
+                //if (hitEnemies.Contains(enemy))
+                //    continue;
 
 
                 foreach (Hitbox box in attackTrail)
                 {
                     if (box.Box.Intersects(enemy.Hitbox))
                     {
-                        enemy.TakeDamage(Stats.Damage);
-                        hitEnemies.Add(enemy);
+                        enemy.TakePhysicalDamage(realDamage());
+
+                        enemy.ApplyKnockback(attackDirection, Stats.Knockback * 300f);
+                        //hitEnemies.Add(enemy);
                         break;
                     }
                 }
             }
+        }
+        protected int realDamage()
+        {
+            int damage = Stats.Damage + (int)(Stats.Damage * (player.Stats.TotalStrength / 20f));
+
+            if (player != null)
+            {
+                damage += player.Stats.Damage;
+            }
+
+            return damage;
+        }
+        private Rectangle CreateAttackHitbox()
+        {
+            const float innerDistance = 40f;
+
+            Vector2 direction = new(
+                MathF.Cos(rot),
+                MathF.Sin(rot)
+            );
+
+            Vector2 center;
+
+            int size;
+
+            if (attackType == AttackType.Stab)
+            {
+                size = 32;
+
+                Vector2 stabPosition = pos + direction * stabDistance;
+
+                center = stabPosition;
+            }
+            else
+            {
+                Vector2 innerPoint = pos + direction * innerDistance;
+
+                center = innerPoint + direction * (Stats.Range * 0.5f);
+
+                size = (int)Stats.Range;
+            }
+
+            return new Rectangle(
+                (int)(center.X - size / 2),
+                (int)(center.Y - size / 2),
+                size,
+                size
+            );
         }
         protected abstract void PerformAttack();
     }
