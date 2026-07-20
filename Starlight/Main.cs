@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Starlight.Source;
 using Starlight.Source.Engine;
+using Starlight.Source.Map.Scenes;
 
 namespace Starlight
 {
@@ -11,8 +12,7 @@ namespace Starlight
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
 
-        Camera camera;
-        Area area;
+        SceneManager sceneManager;
 
         public Main()
         {
@@ -33,6 +33,7 @@ namespace Starlight
 
         protected override void LoadContent()
         {
+
             CharBasic.content = this.Content;
             //HITBOX
             CharBasic.graphicsDevice = GraphicsDevice;
@@ -40,8 +41,13 @@ namespace Starlight
 
             // TODO: use this.Content to load your game content here
 
-            camera = new Camera();
-            area = new Area(camera);
+            //camera = new Camera();
+            //area = new Area(camera);
+            sceneManager = new SceneManager();
+
+            sceneManager.ChangeScene(
+                new MenuScene(sceneManager, Content)
+            );
         }
 
         protected override void Update(GameTime gameTime)
@@ -50,13 +56,7 @@ namespace Starlight
                 Exit();
 
             // TODO: Add your update logic here
-            camera.Follow(
-                area.player1.pos,
-                GraphicsDevice.Viewport.Width,
-                GraphicsDevice.Viewport.Height
-            );
-
-            area.Update(gameTime);
+            sceneManager.Update(gameTime);
 
             base.Update(gameTime);
         }
@@ -67,11 +67,7 @@ namespace Starlight
 
             // TODO: Add your drawing code here
 
-            CharBasic.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, transformMatrix: camera.transform);
-
-            area.Draw();
-
-            CharBasic.spriteBatch.End();
+            sceneManager.Draw(gameTime);
 
             base.Draw(gameTime);
         }

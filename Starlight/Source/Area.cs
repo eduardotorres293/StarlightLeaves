@@ -11,29 +11,32 @@ namespace Starlight.Source
 {
     public class Area
     {
-        public Player player1;
-        private List<Enemy> enemies = new();
+        protected Player player1;
+        protected List<Enemy> enemies = new();
 
-        private ProjectileBasic projectileBasic = new ProjectileBasic();
+        protected ProjectileBasic projectileBasic = new ProjectileBasic();
         private Camera camera;
-        public Area(Camera camera)
+        public Area(Player player, Camera camera, ProjectileBasic projectileBasic)
         {
+            this.player1 = player;
             this.camera = camera;
-            player1 = new Player("Sprites/player", new Vector2(300, 300), new Vector2(64, 64), camera, projectileBasic);
-            enemies.Add(new Bandit(player1, new Vector2(800, 800), new Vector2(64, 64), projectileBasic));
-            enemies.Add(new Bandit(player1, new Vector2(700, 800), new Vector2(64, 64), projectileBasic));
-            enemies.Add(new Bandit(player1, new Vector2(600, 800), new Vector2(64, 64), projectileBasic));
-            enemies.Add(new Monster1(player1, new Vector2(600, 800), new Vector2(64, 64), projectileBasic));
-            enemies.Add(
-    new Archer(
-        player1,
-        new Vector2(500, 500),
-        new Vector2(64, 64),
-        projectileBasic
-    )
-);
+            this.projectileBasic = projectileBasic;
+            //this.camera = camera;
+            //player1 = new Player("Sprites/player", new Vector2(300, 300), new Vector2(64, 64), camera, projectileBasic);
+    //        enemies.Add(new Bandit(player1, new Vector2(800, 800), new Vector2(64, 64), projectileBasic));
+    //        enemies.Add(new Bandit(player1, new Vector2(700, 800), new Vector2(64, 64), projectileBasic));
+    //        enemies.Add(new Bandit(player1, new Vector2(600, 800), new Vector2(64, 64), projectileBasic));
+    //        enemies.Add(new Monster1(player1, new Vector2(600, 800), new Vector2(64, 64), projectileBasic));
+    //        enemies.Add(
+    //new Archer(
+    //    player1,
+    //    new Vector2(500, 500),
+    //    new Vector2(64, 64),
+    //    projectileBasic
+//    )
+//);
 
-            player1.inventory.SetEnemies(enemies);
+            //player1.inventory.SetEnemies(enemies);
         }
 
         public void Update(GameTime gameTime)

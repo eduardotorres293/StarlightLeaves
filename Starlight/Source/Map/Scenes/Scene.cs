@@ -11,12 +11,14 @@ namespace Starlight.Source.Map.Scenes
 {
     public abstract class Scene : IDisposable
     {
+        protected SceneManager SceneManager { get; }
         protected ContentManager Content { get; }
         public bool IsDisposed { get; private set; }
 
-        public Scene()
+        public Scene(SceneManager sceneManager, ContentManager content)
         {
-            
+            SceneManager = sceneManager;
+            Content = content;
         }
         ~Scene() => Dispose(false);
         public void Dispose()
@@ -31,7 +33,7 @@ namespace Starlight.Source.Map.Scenes
         public virtual void LoadContent() { }
         public virtual void UnloadContent()
         {
-            Content.Unload();
+            //Content.Unload();
         }
         public virtual void Update(GameTime gameTime) { }
         public virtual void Draw(GameTime gameTime) { }
@@ -43,11 +45,11 @@ namespace Starlight.Source.Map.Scenes
                 return;
             }
 
-            if (disposing)
-            {
-                UnloadContent();
-                Content.Dispose();
-            }
+            //if (disposing)
+            //{
+            //    UnloadContent();
+            //    Content.Dispose();
+            //}
             IsDisposed = true;
         }
     }
