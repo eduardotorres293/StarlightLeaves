@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using RenderingLibrary.Graphics;
 using Starlight.Content.Characters;
 using Starlight.Content.Equipment.Trinkets;
 using Starlight.Content.Items.Weapons;
@@ -17,7 +18,7 @@ using System.Threading.Tasks;
 
 namespace Starlight
 {
-    public class Player : Character
+    public class Player : AnimatedCharacter
     {
         public WeaponBasic inventory { get; } = new WeaponBasic();
         public PlayerStats Stats { get; private set; } = new PlayerStats();
@@ -31,7 +32,7 @@ namespace Starlight
         private MouseState prevMouseState;
 
         // Ultima direccion en donde se estaba mirando
-        private Vector2 facingDirection = Vector2.UnitY;
+        //private Vector2 facingDirection = Vector2.UnitY;
 
         public bool isAlive { get; protected set; } = true;
 
@@ -60,12 +61,29 @@ namespace Starlight
         private float invulnerabilityTimer = 0f;
         public bool IsInvulnerable => invulnerabilityTimer > 0;
 
-        public Player(string path, Vector2 position, Vector2 dimension, Camera camera, ProjectileBasic projectileBasic) : base(path, position, dimension)
+        private int attackFrameCount;
+
+        public Player(string path, Vector2 position, Vector2 dimension, Camera camera, ProjectileBasic projectileBasic) : base(path, position, dimension, 16, 16)
         {
+
+            atlas = new TextureAtlas(
+                    CharBasic.content.Load<Texture2D>("Sprites/player1")
+                );
+
+            var walk = CreateAndRegisterAnimationSet(CharacterState.Walk, 0, 3, 0.15f);
+            RegisterAnimationSet(CharacterState.Dodge, walk);
+
+            CreateAndRegisterAnimationSet(CharacterState.Idle, 0, 1, 0.15f);
+            var attack = CreateAndRegisterAnimationSet(CharacterState.Attack, 2, 2, 0.15f, loop: false);
+
+            // guardar solo esto si se necesita el frameCount en otro lado
+            attackFrameCount = attack[Facing.Down].Frames.Length;
+
             this.camera = camera;
             this.projectileBasic = projectileBasic;
 
             hitboxSize = new Vector2(32, 64);
+
 
             health = 1000;
             Sword sword = new Sword(pos, facingDirection, this);
@@ -90,6 +108,10 @@ namespace Starlight
 
             StrenghtRing strenghtRing = new StrenghtRing();
             EquipTrinket(strenghtRing);
+
+            State = CharacterState.Idle;
+            facing = Facing.Down;
+            PlayAnimation();
         }
 
         public override void Update(GameTime gameTime)
@@ -146,6 +168,19 @@ namespace Starlight
             {
                 direction.Normalize();
                 facingDirection = direction;
+
+                if (Math.Abs(direction.X) > Math.Abs(direction.Y))
+                {
+                    facing = direction.X > 0
+                        ? Facing.Right
+                        : Facing.Left;
+                }
+                else
+                {
+                    facing = direction.Y > 0
+                        ? Facing.Down
+                        : Facing.Up;
+                }
             }
 
             bool dodgePressed = keyboardState.IsKeyDown(Keys.LeftControl) && prevKeyboardState.IsKeyUp(Keys.LeftControl);
@@ -235,41 +270,19 @@ namespace Starlight
                 currentWeapon.SetDirection(dir);
             }
 
-            if (keyboardState.IsKeyDown(Keys.D1) && prevKeyboardState.IsKeyUp(Keys.D1))
-            {
-                inventory.Equip(1);
-                currentWeapon = inventory.EquippedWeapon;
-            }
+            Keys[] weaponKeys = { Keys.D1, Keys.D2, Keys.D3, Keys.D4, Keys.D5, Keys.D6, Keys.D7 };
+            int[] weaponSlots = { 0, 1, 2, 3, 4, 5, 6 };
 
-            if (keyboardState.IsKeyDown(Keys.D2) && prevKeyboardState.IsKeyUp(Keys.D2))
+            for (int i = 0; i < weaponKeys.Length; i++)
             {
-                inventory.Equip(0);
-                currentWeapon = inventory.EquippedWeapon;
-            }
-            if (keyboardState.IsKeyDown(Keys.D3) && prevKeyboardState.IsKeyUp(Keys.D3))
-            {
-                inventory.Equip(2);
-                currentWeapon = inventory.EquippedWeapon;
-            }
-            if (keyboardState.IsKeyDown(Keys.D4) && prevKeyboardState.IsKeyUp(Keys.D4))
-            {
-                inventory.Equip(3);
-                currentWeapon = inventory.EquippedWeapon;
-            }
-            if (keyboardState.IsKeyDown(Keys.D5) && prevKeyboardState.IsKeyUp(Keys.D5))
-            {
-                inventory.Equip(4);
-                currentWeapon = inventory.EquippedWeapon;
-            }
-            if (keyboardState.IsKeyDown(Keys.D6) && prevKeyboardState.IsKeyUp(Keys.D6))
-            {
-                inventory.Equip(5);
-                currentWeapon = inventory.EquippedWeapon;
-            }
-            if (keyboardState.IsKeyDown(Keys.D7) && prevKeyboardState.IsKeyUp(Keys.D7))
-            {
-                inventory.Equip(6);
-                currentWeapon = inventory.EquippedWeapon;
+                if (keyboardState.IsKeyDown(weaponKeys[i]) && prevKeyboardState.IsKeyUp(weaponKeys[i]))
+                {
+                    inventory.Equip(weaponSlots[i]);
+                    currentWeapon = inventory.EquippedWeapon;
+
+                    float frameTime = currentWeapon.Stats.AttackDuration / attackFrameCount;
+                    SetStateFrameTime(CharacterState.Attack, frameTime);
+                }
             }
 
             if (!isDodging && !isQuickStepping && mouseState.LeftButton == ButtonState.Pressed && prevMouseState.LeftButton == ButtonState.Released)
@@ -284,8 +297,40 @@ namespace Starlight
             {
                 currentWeapon.Update(gameTime, pos, hitboxSize);
             }
+            if (isDodging)
+                State = CharacterState.Dodge;
+
+            else if (currentWeapon.IsAttacking)
+            {
+                State = CharacterState.Attack;
+
+                if (dir != Vector2.Zero)
+                {
+                    if (Math.Abs(dir.X) > Math.Abs(dir.Y))
+                    {
+                        facing = dir.X > 0
+                            ? Facing.Right
+                            : Facing.Left;
+                    }
+                    else
+                    {
+                        facing = dir.Y > 0
+                            ? Facing.Down
+                            : Facing.Up;
+                    }
+                }
+            }
+
+            else if (direction != Vector2.Zero)
+                State = CharacterState.Walk;
+
+            else
+                State = CharacterState.Idle;
 
             UpdateDamageFlash(deltaTime);
+            PlayAnimation();
+
+            animationPlayer.Update(gameTime);
         }
 
         public override void Draw()

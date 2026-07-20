@@ -25,12 +25,9 @@ namespace Starlight.Source.Engine.Weapons
         protected Player player;
 
         private float stabDistance;
-
-        private Vector2 weaponOriginOffset = new Vector2(0, 32);
         protected virtual bool followPlayer => false;
 
         private bool canDealDamage;
-        //private HashSet<Enemy> hitEnemies = new();
         private List<Hitbox> attackTrail = new();
         private SpriteEffects spriteEffect = SpriteEffects.None;
         private Vector2 currentDirection;
@@ -44,21 +41,14 @@ namespace Starlight.Source.Engine.Weapons
         private bool showHitbox = true;
         private Texture2D pixel;
         private Rectangle rangeBox;
-        private bool showRange = true;
-
 
         public float Scale;
         protected float HoldDistance = 24f;
         protected Vector2 playerHitbox;
 
-
         protected List<Enemy> enemies;
 
-        //private float frames = 40f;
-        //public bool IsVisible = true;
-
         protected AttackType attackType = AttackType.None;
-        private float attackAngle;
         private float attackProgress;
         private Vector2 attackDirection;
         protected Texture2D texture;
@@ -69,7 +59,7 @@ namespace Starlight.Source.Engine.Weapons
         public bool IsVisible => isAttacking;
 
         protected float cooldown;
-
+        public bool IsAttacking => isAttacking;
         public bool CanAttack => cooldown <= 0 && !isAttacking;
 
         public Weapon (string texturePath, Vector2 position, Vector2 direction, float scale, Player player)
@@ -191,6 +181,7 @@ namespace Starlight.Source.Engine.Weapons
         {
             if (!CanAttack || isAttacking)
                 return;
+
             canDealDamage = false;
             //hitEnemies.Clear();
             attackTrail.Clear();
@@ -350,6 +341,13 @@ namespace Starlight.Source.Engine.Weapons
         {
             attackBox = CreateAttackHitbox();
         }
+        public float AttackProgress
+        {
+            get
+            {
+                return 1f - attackTimer / Stats.AttackDuration;
+            }
+        }
         private void CheckHit()
         {
             if (enemies == null)
@@ -361,8 +359,6 @@ namespace Starlight.Source.Engine.Weapons
 
             foreach (Enemy enemy in enemies)
             {
-                //if (hitEnemies.Contains(enemy))
-                //    continue;
 
 
                 foreach (Hitbox box in attackTrail)
@@ -372,7 +368,6 @@ namespace Starlight.Source.Engine.Weapons
                         enemy.TakePhysicalDamage(realDamage());
 
                         enemy.ApplyKnockback(attackDirection, Stats.Knockback * 300f);
-                        //hitEnemies.Add(enemy);
                         break;
                     }
                 }

@@ -1,5 +1,8 @@
 ﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Starlight.Source;
+using Starlight.Source.Engine;
+using Starlight.Source.Map;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,6 +29,19 @@ namespace Starlight.Content.Characters.Mobs
 
             meleeCooldown = 0.1f;
             projectileCooldown = 2f;
+
+            // Agregar el atlas de texturas para las animaciones del enemigo, en cada enemigo
+            State = CharacterState.Idle;
+
+            atlas = new TextureAtlas(
+                    CharBasic.content.Load<Texture2D>("Sprites/player1")
+                );
+
+            var walk = CreateAndRegisterAnimationSet(CharacterState.Walk, 0, 3, 0.15f);
+            RegisterAnimationSet(CharacterState.Dodge, walk);
+
+            CreateAndRegisterAnimationSet(CharacterState.Idle, 0, 1, 0.15f);
+            CreateAndRegisterAnimationSet(CharacterState.Attack, 2, 2, 0.15f, loop: false);
         }
     }
 }

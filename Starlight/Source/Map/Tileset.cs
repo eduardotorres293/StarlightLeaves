@@ -25,16 +25,21 @@ namespace Starlight.Source.Map
             Columns = texture.Width / tileWidth;
             Rows = texture.Height / tileHeight;
             Count = Columns * Rows;
+
             tiles = new TextureRegion[Count];
-            for (int y = 0; y < Rows; y++)
+
+            for (int i = 0; i < Count; i++)
             {
-                for (int x = 0; x < Columns; x++)
-                {
-                    int index = y * Columns + x;
-                    Rectangle sourceRect = new Rectangle(x * tileWidth, y * tileHeight, tileWidth, tileHeight);
-                    tiles[index] = new TextureRegion(texture, sourceRect);
-                }
+                int x = i % Columns * tileWidth;
+                int y = i / Columns * tileHeight;
+                tiles[i] = new TextureRegion(texture.Texture, texture.sourceRect.X + x, texture.sourceRect.Y + y, tileWidth, tileHeight);
             }
+        }
+        public TextureRegion GetTile(int index) => tiles[index];
+        public TextureRegion GetTile(int column, int row)
+        {
+            int index = row * Columns + column;
+            return GetTile(index);
         }
     }
 }

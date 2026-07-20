@@ -13,7 +13,7 @@ using static Starlight.Source.Projectiles;
 
 namespace Starlight.Content.Characters.Mobs
 {
-    public abstract class Enemy : Character
+    public abstract class Enemy : AnimatedCharacter
     {
         public enum AttackType
         {
@@ -26,6 +26,23 @@ namespace Starlight.Content.Characters.Mobs
             Ranged,
             Hybrid
         }
+        private bool attacking;
+        private float attackTimer;
+        private float attackDuration = 0.4f;
+        private bool damageDone;
+
+        // EXPERIMENTO
+        private bool isDodging = false;
+        private bool canDodge = true;
+        private float dodgeCooldown = 2f;
+        private float currDodgeCooldown = 0f;
+        private float dodgeTimer = 0f;
+        private Vector2 dashDirection;
+        const float dodgeSpeed = 1000f;
+        const float dodgeDuration = 0.45f;
+        protected float dodgeChance = 0.2f;
+        protected bool canUseDodge = false;
+
         protected CombatStyle combatStyle = CombatStyle.Melee;
         protected ProjectileBasic projectileManager;
         protected Player player;
@@ -42,7 +59,6 @@ namespace Starlight.Content.Characters.Mobs
         protected float projectileChance = 0.3f;
 
         protected float attackCooldown = 1f;
-        private float currentAttackCooldown = 0f;
         protected List<AttackType> attacks = new();
 
         protected float fleeRange = 100f;
@@ -54,7 +70,7 @@ namespace Starlight.Content.Characters.Mobs
         protected int meleeDamage = 10;
         protected int projectileDamage = 5;
         public bool isAlive { get; protected set; } = true;
-        public Enemy(string path, Vector2 position, Vector2 dimension, Player player, ProjectileBasic projectileManager) : base(path, position, dimension)
+        public Enemy(string path, Vector2 position, Vector2 dimension, Player player, ProjectileBasic projectileManager) : base(path, position, dimension, 16, 16)
         {
             this.player = player;
             this.projectileManager = projectileManager;
@@ -70,6 +86,67 @@ namespace Starlight.Content.Characters.Mobs
                 return;
 
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+
+            //EXPERIMENTO
+            if (canUseDodge && !canDodge)
+            {
+                currDodgeCooldown -= deltaTime;
+
+                if (currDodgeCooldown <= 0)
+                    canDodge = true;
+            }
+
+            Vector2 direction = player.pos - pos;
+
+            if (direction != Vector2.Zero)
+            {
+                Vector2 dir = direction;
+                dir.Normalize();
+
+                if (Math.Abs(dir.X) > Math.Abs(dir.Y))
+                {
+                    facing = dir.X > 0
+                        ? Facing.Right
+                        : Facing.Left;
+                }
+                else
+                {
+                    facing = dir.Y > 0
+                        ? Facing.Down
+                        : Facing.Up;
+                }
+            }
+
+            if (attacking)
+            {
+                attackTimer -= deltaTime;
+
+
+                if (!damageDone && attackTimer <= attackDuration / 2)
+                {
+                    player.TakeDamage(meleeDamage);
+
+                    Vector2 dir = player.pos - pos;
+                    player.ApplyKnockback(dir, 400f);
+
+                    damageDone = true;
+                }
+
+                animationPlayer.Update(gameTime);
+
+                if (animationPlayer.IsFinished)
+                {
+                    attacking = false;
+                    ChangeState(CharacterState.Idle);
+                }
+
+                UpdateKnockback(deltaTime);
+                UpdateDamageFlash(deltaTime);
+                UpdatePhysicalInvulnerability(deltaTime);
+                return;
+            }
+
             if (meleeCooldownTimer > 0)
             {
                 meleeCooldownTimer -= deltaTime;
@@ -85,23 +162,67 @@ namespace Starlight.Content.Characters.Mobs
                 projectileCooldownTimer -= deltaTime;
             }
 
+            if (canUseDodge && !isDodging && canDodge)
+            {
+                TryDodge();
+            }
+
+            if (isDodging)
+            {
+                float dashProgress = 1f - (dodgeTimer / dodgeDuration);
+
+                float multiplier = MathF.Sin(MathF.PI * dashProgress);
+
+                pos += dashDirection * dodgeSpeed * multiplier * deltaTime;
+
+                dodgeTimer -= deltaTime;
+
+                if (dodgeTimer <= 0)
+                {
+                    isDodging = false;
+                }
+            }
+
+
+
+
+
             if (stunTimer > 0)
             {
                 stunTimer -= deltaTime;
             }
             else
             {
-                Vector2 direction = player.pos - pos;
+
 
                 float distance = direction.Length();
 
+                //if (distance > meleeRange)
+                //{
+                    
+                //    MoveTowardsPlayer(direction, deltaTime);
+                //}
+                //else
+                //{
+                    
+                //    TryAttack(AttackType.Melee);
+                //}
+
                 if (canFlee && distance < fleeRange)
                 {
+                    ChangeState(CharacterState.Walk);
                     FleeFromPlayer(direction, deltaTime);
                 }
                 else if (distance < meleeRange && attacks.Contains(AttackType.Melee))
                 {
-                    TryAttack(AttackType.Melee);
+                    if (meleeCooldownTimer <= 0)
+                    {
+                        TryAttack(AttackType.Melee);
+                    }
+                    else
+                    {
+                        ChangeState(CharacterState.Idle);
+                    }
 
                     if (combatStyle == CombatStyle.Hybrid)
                     {
@@ -113,7 +234,7 @@ namespace Starlight.Content.Characters.Mobs
                     switch (combatStyle)
                     {
                         case CombatStyle.Melee:
-
+                            ChangeState(CharacterState.Walk);
                             MoveTowardsPlayer(direction, deltaTime);
                             break;
 
@@ -122,14 +243,17 @@ namespace Starlight.Content.Characters.Mobs
 
                             if (distance < fleeRange)
                             {
+                                ChangeState(CharacterState.Walk);
                                 FleeFromPlayer(direction, deltaTime);
                             }
                             else if (distance < projectileRange)
                             {
+                                ChangeState(CharacterState.Idle);
                                 TryAttack(AttackType.Projectile);
                             }
                             else
                             {
+                                ChangeState(CharacterState.Walk);
                                 MoveTowardsPlayer(direction, deltaTime);
                             }
 
@@ -137,12 +261,15 @@ namespace Starlight.Content.Characters.Mobs
 
 
                         case CombatStyle.Hybrid:
-
+                            ChangeState(CharacterState.Walk);
                             MoveTowardsPlayer(direction, deltaTime);
                             break;
                     }
                 }
             }
+            PlayAnimation();
+            animationPlayer.Update(gameTime);
+
             UpdateKnockback(deltaTime);
             UpdateDamageFlash(deltaTime);
             UpdatePhysicalInvulnerability(deltaTime);
@@ -159,6 +286,21 @@ namespace Starlight.Content.Characters.Mobs
             {
                 ProjectileAttack();
                 secondaryAttackTimer = secondaryAttackCooldown;
+            }
+        }
+        protected virtual void TryDodge()
+        {
+            if (Random.Shared.NextDouble() <= dodgeChance)
+            {
+                if (!canDodge)
+                    return;
+                isDodging = true;
+                canDodge = false;
+                currDodgeCooldown = dodgeCooldown;
+                Vector2 direction = player.pos - pos;
+                dashDirection = direction != Vector2.Zero
+                    ? direction
+                    : facingDirection;
             }
         }
         private void MoveTowardsPlayer(Vector2 direction, float deltaTime)
@@ -219,30 +361,19 @@ namespace Starlight.Content.Characters.Mobs
                     break;
             }
         }
-        //protected virtual void Attack()
-        //{
-        //    if (currentAttackCooldown > 0)
-        //        return;
-
-        //    if (attacks.Contains(AttackType.Melee))
-        //    {
-        //        MeleeAttack();
-        //    }
-
-
-        //    if (attacks.Contains(AttackType.Projectile))
-        //    {
-        //        ProjectileAttack();
-        //    }
-
-        //    currentAttackCooldown = attackCooldown;
-        //}
         protected virtual void MeleeAttack()
         {
-            player.TakeDamage(meleeDamage);
+            attacking = true;
+            attackTimer = attackDuration;
+            damageDone = false;
 
-            Vector2 dir = player.pos - pos;
-            player.ApplyKnockback(dir, 400f);
+            ChangeState(CharacterState.Attack);
+
+            //player.TakeDamage(meleeDamage);
+
+            //Vector2 dir = player.pos - pos;
+            //player.ApplyKnockback(dir, 400f);
+            //PlayAnimation();
         }
 
         protected string projectileSprite = "Sprites/bullet";
