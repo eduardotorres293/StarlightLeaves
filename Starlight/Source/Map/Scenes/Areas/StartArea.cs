@@ -1,8 +1,10 @@
 ﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Content;
+using Microsoft.Xna.Framework.Graphics;
+using RenderingLibrary.Graphics;
 using Starlight.Content.Characters.Mobs;
 using Starlight.Source.Engine;
-using RenderingLibrary.Graphics;
-using System;
+using System; 
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,9 +12,10 @@ using System.Threading.Tasks;
 
 namespace Starlight.Source.Map.Scenes.Areas
 {
+
     public class StartArea : Area
     {
-        public StartArea(Player player, Camera camera, ProjectileBasic projectileBasic) : base(player, camera, projectileBasic)
+        public StartArea(Player player, Camera camera, ProjectileBasic projectileBasic, ContentManager content) : base(player, camera, projectileBasic, content)
         {
             enemies.Add(new Bandit(player1, new Vector2(800, 800), new Vector2(64, 64), projectileBasic));
             enemies.Add(new Bandit(player1, new Vector2(700, 800), new Vector2(64, 64), projectileBasic));
@@ -26,7 +29,19 @@ namespace Starlight.Source.Map.Scenes.Areas
         projectileBasic
     )
 );
+
+            map = TileMap.FromFile(content, "maps/startArea.xml");
+
+            map.Scale = new Vector2(4, 4);
+
             player1.inventory.SetEnemies(enemies);
         }
+        public override void Draw(SpriteBatch spriteBatch)
+        {
+            map.Draw(spriteBatch);
+
+            base.Draw(spriteBatch);
+        }
+
     }
 }

@@ -1,6 +1,9 @@
 ﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Content;
+using Microsoft.Xna.Framework.Graphics;
 using Starlight.Content.Characters.Mobs;
 using Starlight.Source.Engine;
+using Starlight.Source.Map;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,11 +19,15 @@ namespace Starlight.Source
 
         protected ProjectileBasic projectileBasic = new ProjectileBasic();
         private Camera camera;
-        public Area(Player player, Camera camera, ProjectileBasic projectileBasic)
+
+        protected TileMap map;
+        protected ContentManager content;
+        public Area(Player player, Camera camera, ProjectileBasic projectileBasic, ContentManager content)
         {
             this.player1 = player;
             this.camera = camera;
             this.projectileBasic = projectileBasic;
+            this.content = content;
             //this.camera = camera;
             //player1 = new Player("Sprites/player", new Vector2(300, 300), new Vector2(64, 64), camera, projectileBasic);
     //        enemies.Add(new Bandit(player1, new Vector2(800, 800), new Vector2(64, 64), projectileBasic));
@@ -54,7 +61,7 @@ namespace Starlight.Source
             enemies.RemoveAll(Enemy => !Enemy.isAlive);
         }
 
-        public virtual void Draw()
+        public virtual void Draw(SpriteBatch spriteBatch)
         {
             player1.Draw();
             foreach (Enemy enemy in enemies)

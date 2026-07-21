@@ -33,7 +33,7 @@ namespace Starlight.Source.Map.Scenes
             camera = new Camera();
             projectileBasic = new ProjectileBasic();
             player1 = new Player("Sprites/player", new Vector2(300, 300), new Vector2(64, 64), camera, projectileBasic);
-            currentArea = new StartArea(player1, camera, projectileBasic);
+            currentArea = new StartArea(player1, camera, projectileBasic, Content);
 
             base.Initialize();
         }
@@ -54,7 +54,7 @@ namespace Starlight.Source.Map.Scenes
                 transformMatrix: camera.transform,
                 samplerState: SamplerState.PointClamp);
 
-            currentArea.Draw();
+            currentArea.Draw(CharBasic.spriteBatch);
 
             CharBasic.spriteBatch.End();
         }
