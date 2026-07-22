@@ -13,7 +13,7 @@ namespace Starlight.Content.Characters.Mobs
 {
     public class Bandit : Enemy
     {
-        public Bandit(Player player, Vector2 position, Vector2 dimension, ProjectileBasic projectileManager) : base("Items/Images/Bandit", position, dimension, player, projectileManager)
+        public Bandit(Player player, Vector2 position, Vector2 dimension, ProjectileBasic projectileManager) : base("Sprites/player1", position, dimension, player, projectileManager)
         {
             combatStyle = CombatStyle.Melee;
             attacks.Add(AttackType.Melee);

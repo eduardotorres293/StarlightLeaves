@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using RenderingLibrary.Graphics;
 using Starlight.Content.Characters.Mobs;
+using Starlight.Content.Characters.NPC;
 using Starlight.Source.Engine;
 using System; 
 using System.Collections.Generic;
@@ -29,6 +30,7 @@ namespace Starlight.Source.Map.Scenes.Areas
         projectileBasic
     )
 );
+            npcs.Add(new LicJimenez(player1, new Vector2(500, 500), new Vector2(64, 64)));
 
             map = TileMap.FromFile(content, "maps/startArea.xml");
 

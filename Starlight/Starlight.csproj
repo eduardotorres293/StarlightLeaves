@@ -21,12 +21,22 @@
     <None Remove="Content\Sprites\arrow.png" />
     <None Remove="Content\Sprites\bow.xnb" />
     <None Remove="Content\Sprites\bullet.xnb" />
+    <None Remove="Content\Sprites\pickaxe.xnb" />
     <None Remove="Content\Sprites\player.xnb" />
     <None Remove="Content\Sprites\player1.xnb" />
+    <None Remove="Content\Sprites\rock.xnb" />
     <None Remove="Content\Sprites\shotgun.xnb" />
     <None Remove="Content\Sprites\terrain.xnb" />
     <None Remove="Icon.ico" />
     <None Remove="Icon.bmp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Content\Sprites\pickaxe.xnb">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Sprites\rock.xnb">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Icon.ico">

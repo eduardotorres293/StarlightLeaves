@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using Starlight.Content.Characters.Mobs;
+using Starlight.Content.Characters.NPC;
 using Starlight.Source.Engine;
 using Starlight.Source.Map;
 using System;
@@ -16,6 +17,7 @@ namespace Starlight.Source
     {
         protected Player player1;
         protected List<Enemy> enemies = new();
+        protected List<NoPlayableCharacter> npcs = new();
 
         protected ProjectileBasic projectileBasic = new ProjectileBasic();
         private Camera camera;
@@ -51,6 +53,8 @@ namespace Starlight.Source
             player1.Update(gameTime);
             foreach (Enemy enemy in enemies)
                 enemy.Update(gameTime);
+            foreach (NoPlayableCharacter character in npcs) 
+                character.Update(gameTime);
 
             projectileBasic.Update(
                 gameTime,
@@ -66,6 +70,8 @@ namespace Starlight.Source
             player1.Draw();
             foreach (Enemy enemy in enemies)
                 enemy.Draw();
+            foreach (NoPlayableCharacter character in npcs)
+                character.Draw();
 
             projectileBasic.Draw();
         }
