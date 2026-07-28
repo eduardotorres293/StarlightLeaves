@@ -90,6 +90,7 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="Content\Dialogues\" />
     <Folder Include="Content\fonts\" />
     <Folder Include="Content\Sprites\NewFolder\" />
     <Folder Include="Source\Engine\Interfaces\" />

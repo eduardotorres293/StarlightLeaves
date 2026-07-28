@@ -6,6 +6,7 @@ using System.Linq;
 using Microsoft.Xna.Framework;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Xna.Framework.Input;
 
 namespace Starlight.Content.Characters.NPC
 {
@@ -14,6 +15,8 @@ namespace Starlight.Content.Characters.NPC
         public string DialogueID { get; }
         protected Player player;
         protected float seeToPlayer = 100f;
+        private MouseState prevMouseState;
+
         public NoPlayableCharacter(string path, Vector2 position, Vector2 dimension, Player player) : base(path, position, dimension, 16, 16)
         {
             this.player = player;
@@ -22,8 +25,9 @@ namespace Starlight.Content.Characters.NPC
         }
         public override void Update(GameTime gameTime)
         {
+            MouseState mouseState = Mouse.GetState();
             Vector2 direction = player.pos - pos;
-
+            float distance = direction.Length();
 
             if (direction != Vector2.Zero)
             {
@@ -44,6 +48,16 @@ namespace Starlight.Content.Characters.NPC
                 }
             }
 
+
+            if (distance < 200f)
+            {
+                if(mouseState.RightButton == ButtonState.Pressed && prevMouseState.RightButton == ButtonState.Released)
+                {
+                    Interact();
+                }
+            }
+            prevMouseState = mouseState;
+
             PlayAnimation();
             animationPlayer.Update(gameTime);
         }
@@ -61,7 +75,7 @@ namespace Starlight.Content.Characters.NPC
         }
         protected void Interact()
         {
-
+            System.Diagnostics.Debug.WriteLine("Interaccion");
         }
     }
 }

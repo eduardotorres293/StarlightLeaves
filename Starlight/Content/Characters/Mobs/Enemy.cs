@@ -99,24 +99,24 @@ namespace Starlight.Content.Characters.Mobs
 
             Vector2 direction = player.pos - pos;
 
-            //if (direction != Vector2.Zero)
-            //{
-            //    Vector2 dir = direction;
-            //    dir.Normalize();
+            if (direction != Vector2.Zero)
+            {
+                Vector2 dir = direction;
+                dir.Normalize();
 
-            //    if (Math.Abs(dir.X) > Math.Abs(dir.Y))
-            //    {
-            //        facing = dir.X > 0
-            //            ? Facing.Right
-            //            : Facing.Left;
-            //    }
-            //    else
-            //    {
-            //        facing = dir.Y > 0
-            //            ? Facing.Down
-            //            : Facing.Up;
-            //    }
-            //}
+                if (Math.Abs(dir.X) > Math.Abs(dir.Y))
+                {
+                    facing = dir.X > 0
+                        ? Facing.Right
+                        : Facing.Left;
+                }
+                else
+                {
+                    facing = dir.Y > 0
+                        ? Facing.Down
+                        : Facing.Up;
+                }
+            }
 
             if (attacking)
             {
@@ -193,20 +193,7 @@ namespace Starlight.Content.Characters.Mobs
             }
             else
             {
-
-
                 float distance = direction.Length();
-
-                //if (distance > meleeRange)
-                //{
-                    
-                //    MoveTowardsPlayer(direction, deltaTime);
-                //}
-                //else
-                //{
-                    
-                //    TryAttack(AttackType.Melee);
-                //}
 
                 if (canFlee && distance < fleeRange)
                 {

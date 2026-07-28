@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Starlight.Source.Engine.Minery;
 
 namespace Starlight.Source
 {
@@ -18,6 +19,7 @@ namespace Starlight.Source
         protected Player player1;
         protected List<Enemy> enemies = new();
         protected List<NoPlayableCharacter> npcs = new();
+        protected List<Rock> rocks = new();
 
         protected ProjectileBasic projectileBasic = new ProjectileBasic();
         private Camera camera;
@@ -72,6 +74,8 @@ namespace Starlight.Source
                 enemy.Draw();
             foreach (NoPlayableCharacter character in npcs)
                 character.Draw();
+            foreach (Rock rock in rocks)
+                rock.Draw();
 
             projectileBasic.Draw();
         }

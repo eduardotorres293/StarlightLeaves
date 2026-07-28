@@ -4,9 +4,16 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+
 namespace Starlight.Source.Engine.Minery
 {
-    internal class RockManager
+    public class RockBasic
     {
+        public List<Rock> Rocks { get; set; }
+
+        public void Add(Rock rock)
+        {
+            Rocks.Add(rock);
+        }
     }
 }
