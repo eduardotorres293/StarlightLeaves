@@ -10,5 +10,6 @@ namespace Starlight.Content.Characters.NPC
     public class Interaction
     {
         //Hacer esto
+        //asdsa
     }
 }
